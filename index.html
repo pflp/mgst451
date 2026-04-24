@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MGST 451 — Corporate Governance Exam Prep</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+  :root {
+    --bg: #111318; --surface: #1c1f27; --surface2: #252830; --border: #32363f;
+    --accent: #c9a96e; --accent2: #e07a5f; --accent3: #6aab8e;
+    --text: #e8e2d9; --text-dim: #7a7a8a;
+    --correct: #6aab8e; --wrong: #e07a5f; --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(201,169,110,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(201,169,110,0.04) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+  .wrapper { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 40px 24px; }
+  .header { text-align: center; margin-bottom: 48px; }
+  .header .tag {
+    display: inline-block; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+    background: rgba(201,169,110,0.12); border: 1px solid rgba(201,169,110,0.3);
+    padding: 4px 14px; border-radius: 100px; margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Lora', serif; font-size: clamp(26px, 4vw, 42px); font-weight: 700;
+    line-height: 1.2; letter-spacing: -0.3px; color: var(--text); margin-bottom: 8px;
+  }
+  .header p { color: var(--text-dim); font-size: 13px; font-family: 'Inter', sans-serif; }
+  #mode-select { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 48px; }
+  .mode-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; cursor: pointer; transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  .mode-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; border-radius: var(--radius); }
+  .mode-card.full::before { background: linear-gradient(135deg, rgba(201,169,110,0.08), transparent); }
+  .mode-card.chapter::before { background: linear-gradient(135deg, rgba(106,171,142,0.08), transparent); }
+  .mode-card.sheets::before { background: linear-gradient(135deg, rgba(224,122,95,0.08), transparent); }
+  .mode-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-card .icon { font-size: 28px; margin-bottom: 12px; }
+  .mode-card h3 { font-family: 'Lora', serif; font-size: 17px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .mode-card p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .mode-card .badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 100px; margin-top: 10px; }
+  .mode-card.full .badge { background: rgba(201,169,110,0.12); color: var(--accent); }
+  .mode-card.chapter .badge { background: rgba(106,171,142,0.12); color: var(--accent3); }
+  .mode-card.sheets .badge { background: rgba(224,122,95,0.12); color: var(--accent2); }
+  #chapter-pick { display: none; margin-bottom: 32px; }
+  #chapter-pick h2 { font-family: 'Lora', serif; font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+  .chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .chapter-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; cursor: pointer; color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 11px; text-align: left; transition: all 0.2s; line-height: 1.4;
+  }
+  .chapter-btn:hover { border-color: var(--accent3); background: rgba(74,124,89,0.07); color: var(--accent3); }
+  .back-btn {
+    background: none; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 8px 16px; cursor: pointer; color: var(--text-dim); font-family: 'Inter', sans-serif;
+    font-size: 12px; margin-bottom: 24px; transition: all 0.2s; display: none;
+  }
+  .back-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  #quiz-area { display: none; }
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .quiz-title { font-family: 'Lora', serif; font-size: 13px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+  .quiz-counter { font-size: 12px; color: var(--text-dim); font-family: 'Inter', sans-serif; }
+  .progress-wrap { background: var(--surface2); border-radius: 100px; height: 4px; margin-bottom: 32px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 100px; transition: width 0.4s ease; width: 0%; }
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .question-text { font-family: 'Lora', serif; font-size: 17px; font-weight: 500; line-height: 1.55; margin-bottom: 24px; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 18px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px;
+    color: var(--text-dim); text-align: left; transition: all 0.2s; line-height: 1.4;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .option .opt-letter { font-family: 'Inter', monospace; font-weight: 500; font-size: 11px; color: var(--accent); min-width: 18px; margin-top: 1px; }
+  .option:hover:not(:disabled) { border-color: var(--accent); color: var(--text); background: rgba(201,169,110,0.07); }
+  .option.correct { border-color: var(--correct); background: rgba(74,124,89,0.08); color: var(--correct); }
+  .option.correct .opt-letter { color: var(--correct); }
+  .option.wrong { border-color: var(--wrong); background: rgba(192,57,43,0.08); color: var(--wrong); }
+  .option.wrong .opt-letter { color: var(--wrong); }
+  .option:disabled { cursor: default; }
+  .explanation { display: none; background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 14px 16px; margin-top: 16px; font-size: 12px; color: var(--text-dim); line-height: 1.6; animation: fadeUp 0.3s ease; font-family: 'Inter', sans-serif; }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+  .quiz-nav { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .btn-next { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 12px 28px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: none; letter-spacing: 0.3px; }
+  .btn-next:hover { background: #5c4228; transform: translateY(-1px); }
+  #results { display: none; text-align: center; padding: 48px 24px; animation: fadeUp 0.4s ease; }
+  .score-circle { width: 140px; height: 140px; border-radius: 50%; border: 3px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 32px; background: var(--surface); }
+  .score-circle .score-num { font-family: 'Lora', serif; font-size: 42px; font-weight: 700; line-height: 1; }
+  .score-circle .score-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-family: 'Inter', sans-serif; }
+  .score-circle.excellent { border-color: var(--correct); }
+  .score-circle.excellent .score-num { color: var(--correct); }
+  .score-circle.good { border-color: var(--accent); }
+  .score-circle.good .score-num { color: var(--accent); }
+  .score-circle.poor { border-color: var(--wrong); }
+  .score-circle.poor .score-num { color: var(--wrong); }
+  .result-title { font-family: 'Lora', serif; font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .result-sub { color: var(--text-dim); font-size: 13px; margin-bottom: 32px; font-family: 'Inter', sans-serif; }
+  .result-breakdown { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 28px; text-align: left; max-width: 400px; margin-left: auto; margin-right: auto; }
+  .breakdown-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: 'Inter', sans-serif; }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .label { color: var(--text-dim); }
+  .breakdown-row .val { color: var(--text); }
+  .breakdown-row .val.green { color: var(--correct); }
+  .breakdown-row .val.red { color: var(--wrong); }
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-retry, .btn-home { border-radius: 10px; padding: 12px 24px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px; }
+  .btn-retry { background: var(--accent); color: #fff; border: none; }
+  .btn-retry:hover { background: #5c4228; }
+  .btn-home { background: none; color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-home:hover { color: var(--text); border-color: var(--text-dim); }
+  .revise-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; text-align: left; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .revise-panel h4 { font-family: 'Lora', serif; font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .revise-row { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); font-family: 'Inter', sans-serif; }
+  .revise-row:last-child { border-bottom: none; }
+  .revise-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 100px; white-space: nowrap; }
+  .revise-tag.strong { background: rgba(192,57,43,0.12); color: var(--wrong); }
+  .revise-tag.moderate { background: rgba(122,92,58,0.12); color: var(--accent); }
+  .revise-tag.light { background: rgba(74,124,89,0.1); color: var(--accent3); }
+  .revise-topic { color: var(--text-dim); }
+  .confetti-wrap { font-size: 32px; margin-bottom: 8px; animation: pop 0.5s ease; }
+  @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .chapter-section-label { font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 8px 4px 4px; grid-column: 1 / -1; border-top: 1px solid var(--border); margin-top: 4px; }
+  .chapter-section-label:first-child { border-top: none; margin-top: 0; }
+  #cheatsheet-area { display: none; }
+  .cs-back { margin-bottom: 28px; }
+  .cs-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .cs-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 100px; padding: 6px 16px; font-family: 'Inter', sans-serif; font-size: 11px; color: var(--text-dim); cursor: pointer; transition: all 0.2s; }
+  .cs-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .cs-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cs-page { display: none; }
+  .cs-page.active { display: block; animation: fadeUp 0.3s ease; }
+  .cs-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; margin-bottom: 16px; }
+  .cs-card-title { font-family: 'Lora', serif; font-size: 14px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+  .cs-row { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; line-height: 1.5; font-family: 'Inter', sans-serif; }
+  .cs-row:last-child { border-bottom: none; }
+  .cs-key { color: var(--accent3); min-width: 160px; flex-shrink: 0; font-weight: 500; }
+  .cs-val { color: var(--text-dim); }
+  .cs-val strong { color: var(--text); }
+  .cs-note { font-size: 11px; color: var(--text-dim); background: rgba(201,169,110,0.07); border-radius: 8px; padding: 10px 14px; margin-top: 10px; line-height: 1.6; border-left: 2px solid var(--accent); font-family: 'Inter', sans-serif; }
+  .cs-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; font-family: 'Inter', sans-serif; }
+  .cs-table th { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .cs-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); color: var(--text-dim); vertical-align: top; line-height: 1.4; }
+  .cs-table tr:last-child td { border-bottom: none; }
+  .cs-table td:first-child { color: var(--text); font-weight: 500; }
+  .tag-green { background: rgba(74,124,89,0.1); color: var(--accent3); font-size: 10px; padding: 1px 7px; border-radius: 100px; white-space: nowrap; }
+  .tag-red { background: rgba(192,57,43,0.1); color: var(--wrong); font-size: 10px; padding: 1px 7px; border-radius: 100px; white-space: nowrap; }
+  .tag-yellow { background: rgba(122,92,58,0.1); color: var(--accent); font-size: 10px; padding: 1px 7px; border-radius: 100px; white-space: nowrap; }
+  @media (max-width: 600px) { #mode-select { grid-template-columns: 1fr; } .cs-key { min-width: 120px; } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="tag">MGST 451 · Haskayne</div>
+    <h1>Corporate Governance<br>Exam Prep</h1>
+    <p>Practice quizzes · Cheat sheets · Practice final · Closed book</p>
+  </div>
+
+  <!-- MODE SELECT -->
+  <div id="mode-select">
+    <div class="mode-card full" onclick="startFullQuiz()">
+      <div class="icon">🎯</div>
+      <h3>Practice Final</h3>
+      <p>41-question mock exam covering all chapters. Timed simulation.</p>
+      <span class="badge">41 questions</span>
+    </div>
+    <div class="mode-card chapter" onclick="showChapterPick()">
+      <div class="icon">📖</div>
+      <h3>Chapter Quiz</h3>
+      <p>Drill a single chapter. 10 questions drawn from a larger pool.</p>
+      <span class="badge">10 questions each</span>
+    </div>
+    <div class="mode-card sheets" onclick="showCheatSheets()" style="grid-column: 1 / -1;">
+      <div class="icon">⚡</div>
+      <h3>Cheat Sheets</h3>
+      <p>Quick-reference summaries of every high-yield topic. All confirmed exam content.</p>
+      <span class="badge">8 sheets</span>
+    </div>
+  </div>
+
+  <!-- CHAPTER PICKER -->
+  <div id="chapter-pick">
+    <button class="back-btn" id="back-to-mode" style="display:inline-block;" onclick="backToMode()">← Back</button>
+    <h2>Choose a chapter</h2>
+    <div class="chapter-grid">
+      <div class="chapter-section-label">Foundations</div>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch1')">Ch 1 — Intro to Corporate Governance</button>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch2')">Ch 2 — International CG</button>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch2b')">Ch 2B — Debt &amp; ESG</button>
+      <div class="chapter-section-label">Board &amp; Leadership</div>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch35')">Ch 3–5 — Board of Directors</button>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch7')">Ch 7 — CEO Succession</button>
+      <div class="chapter-section-label">Compensation &amp; Ownership</div>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch8')">Ch 8 — Executive Compensation</button>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch9')">Ch 9 — Equity &amp; Insider Trading</button>
+      <div class="chapter-section-label">Market Control &amp; Ethics</div>
+      <button class="chapter-btn" onclick="startChapterQuiz('ch11')">Ch 11 — Market for Corporate Control</button>
+      <button class="chapter-btn" onclick="startChapterQuiz('gvv')">GVV — Giving Voice to Values</button>
+    </div>
+  </div>
+
+  <!-- BACK DURING QUIZ -->
+  <button class="back-btn" id="back-during-quiz" onclick="backToMode()">← Back to home</button>
+
+  <!-- QUIZ AREA -->
+  <div id="quiz-area">
+    <div class="quiz-meta">
+      <span class="quiz-title" id="quiz-title"></span>
+      <span class="quiz-counter" id="quiz-counter"></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div id="question-container"></div>
+    <div class="quiz-nav">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div id="confetti-area" style="display:none"><div class="confetti-wrap">🎉🏆🎉</div></div>
+    <div class="score-circle" id="score-circle">
+      <span class="score-num" id="score-num"></span>
+      <span class="score-label">score</span>
+    </div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-breakdown">
+      <div class="breakdown-row"><span class="label">Total questions</span><span class="val" id="r-total"></span></div>
+      <div class="breakdown-row"><span class="label">Correct</span><span class="val green" id="r-correct"></span></div>
+      <div class="breakdown-row"><span class="label">Wrong</span><span class="val red" id="r-wrong"></span></div>
+      <div class="breakdown-row"><span class="label">Score</span><span class="val" id="r-pct"></span></div>
+    </div>
+    <div id="revise-section"></div>
+    <div class="result-btns">
+      <button class="btn-retry" id="btn-retry">Retry</button>
+      <button class="btn-home" onclick="backToMode()">Home</button>
+    </div>
+  </div>
+
+  <!-- CHEAT SHEETS -->
+  <div id="cheatsheet-area">
+    <div class="cs-back"><button class="back-btn" style="display:inline-block;" onclick="backToMode()">← Back to home</button></div>
+    <div class="cs-tabs">
+      <button class="cs-tab active" onclick="showCsPage('cs-cg',event)">CG Basics</button>
+      <button class="cs-tab" onclick="showCsPage('cs-intl',event)">International</button>
+      <button class="cs-tab" onclick="showCsPage('cs-debt',event)">Debt &amp; ESG</button>
+      <button class="cs-tab" onclick="showCsPage('cs-board',event)">Boards</button>
+      <button class="cs-tab" onclick="showCsPage('cs-comp',event)">Compensation</button>
+      <button class="cs-tab" onclick="showCsPage('cs-insider',event)">Insider Trading</button>
+      <button class="cs-tab" onclick="showCsPage('cs-mcc',event)">Market Control</button>
+      <button class="cs-tab" onclick="showCsPage('cs-succession',event)">Succession</button>
+    </div>
+
+    <!-- CS: CG Basics -->
+    <div class="cs-page active" id="cs-cg">
+      <div class="cs-card">
+        <div class="cs-card-title">4 Characteristics of Public Corporations</div>
+        <div class="cs-row"><span class="cs-key">Limited liability</span><span class="cs-val">Investors only lose their investment</span></div>
+        <div class="cs-row"><span class="cs-key">Transferable ownership</span><span class="cs-val">Shares traded on exchanges</span></div>
+        <div class="cs-row"><span class="cs-key">Legal personality</span><span class="cs-val">Corporation can sue/be sued</span></div>
+        <div class="cs-row"><span class="cs-key">Ownership ≠ management</span><span class="cs-val">Shareholders elect directors; directors appoint executives</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Principal-Agent Problem</div>
+        <div class="cs-row"><span class="cs-key">Principal</span><span class="cs-val">Shareholders → want firm value maximized</span></div>
+        <div class="cs-row"><span class="cs-key">Agent</span><span class="cs-val">Managers → want personal utility (perks, empire, job security)</span></div>
+        <div class="cs-row"><span class="cs-key">Information asymmetry</span><span class="cs-val">Agents know more → enables adverse selection &amp; moral hazard</span></div>
+        <div class="cs-row"><span class="cs-key">Adverse selection</span><span class="cs-val">Increases likelihood of selecting inferior alternatives</span></div>
+        <div class="cs-row"><span class="cs-key">Moral hazard</span><span class="cs-val">One party takes undue risk; costs fall on the other</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">4 Principles of Good CG</div>
+        <div class="cs-row"><span class="cs-key">Accountability</span><span class="cs-val">Mgmt → Board → Shareholders</span></div>
+        <div class="cs-row"><span class="cs-key">Fairness</span><span class="cs-val">Protect all shareholders equally; effective redress</span></div>
+        <div class="cs-row"><span class="cs-key">Transparency</span><span class="cs-val">Timely, accurate disclosure of financials and governance</span></div>
+        <div class="cs-row"><span class="cs-key">Independence</span><span class="cs-val">Directors free from undue influence</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Cadbury Report (1992) — Key Recommendations</div>
+        <div class="cs-row"><span class="cs-key">1.</span><span class="cs-val">Wider use of independent directors</span></div>
+        <div class="cs-row"><span class="cs-key">2.</span><span class="cs-val">Introduction of audit committees</span></div>
+        <div class="cs-row"><span class="cs-key">3.</span><span class="cs-val">Separation of Chairman and CEO</span></div>
+        <div class="cs-row"><span class="cs-key">4.</span><span class="cs-val">Code of best practices</span></div>
+        <div class="cs-row"><span class="cs-key">5.</span><span class="cs-val">Timely and accurate disclosure</span></div>
+        <div class="cs-note"><strong>Governance Index:</strong> Buying high-protection vs low-protection firms → <strong>8.5% annual excess return</strong>. Every 1-pt increase toward fewer protections → <strong>8.9% decrease in market value.</strong></div>
+      </div>
+    </div>
+
+    <!-- CS: International -->
+    <div class="cs-page" id="cs-intl">
+      <div class="cs-card">
+        <div class="cs-card-title">5 Factors Shaping Governance Systems</div>
+        <div class="cs-row"><span class="cs-key">1. Capital market efficiency</span><span class="cs-val">Efficient markets discipline bad decisions via stock price</span></div>
+        <div class="cs-row"><span class="cs-key">2. Legal tradition</span><span class="cs-val">Strong law → managers know illegal acts will be punished</span></div>
+        <div class="cs-row"><span class="cs-key">3. Accounting standards</span><span class="cs-val">Reliable reporting → investors can detect agency problems</span></div>
+        <div class="cs-row"><span class="cs-key">4. Regulatory enforcement</span><span class="cs-val">Must be fair and consistent; insider trading laws increase market participation</span></div>
+        <div class="cs-row"><span class="cs-key">5. Societal/cultural values</span><span class="cs-val">Individualism → more self-interested behavior; shapes shareholder vs stakeholder focus</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Country Quick-Reference</div>
+        <table class="cs-table">
+          <tr><th>Country</th><th>Key Feature</th><th>Orientation</th></tr>
+          <tr><td>USA</td><td>SEC; SOX; Dodd-Frank; FASB/GAAP; NYSE/NASDAQ</td><td><span class="tag-green">Shareholder</span></td></tr>
+          <tr><td>UK</td><td>Anglo-Saxon; "comply or explain"; FCA; FRC/IFRS</td><td><span class="tag-yellow">Mixed</span></td></tr>
+          <tr><td>Germany</td><td>Two-tier board; codetermination (up to 50% labor); bank power</td><td><span class="tag-red">Stakeholder</span></td></tr>
+          <tr><td>Japan</td><td>Keiretsu; cross-ownership; hostile takeovers discouraged; 2002 reform</td><td><span class="tag-red">Stakeholder</span></td></tr>
+          <tr><td>China</td><td>Govt = primary owner; two-tier; A/B/H shares; 33% employee board</td><td><span class="tag-red">Govt</span></td></tr>
+          <tr><td>South Korea</td><td>Chaebol conglomerates; post-1997 reforms</td><td><span class="tag-yellow">Reformed</span></td></tr>
+          <tr><td>India</td><td>Clause 49; wealthy families own ~45%; inefficient capital markets</td><td><span class="tag-yellow">Evolving</span></td></tr>
+          <tr><td>Brazil</td><td>Insider-dominated; Novo Mercado (highest standard)</td><td><span class="tag-red">Insider</span></td></tr>
+          <tr><td>Russia</td><td>Concentrated ownership; govt interference; weak legal protection</td><td><span class="tag-red">Insider</span></td></tr>
+          <tr><td>Canada</td><td>CBCA; BCE case; IFRS; OSC/CSA; audit committee mandatory</td><td><span class="tag-red">Stakeholder</span></td></tr>
+        </table>
+        <div class="cs-note"><strong>BCE case (2008 SCC):</strong> Fiduciary duty owed to <strong>the corporation</strong>. Directors may consider shareholders, employees, creditors, environment. No single group automatically prevails.<br><br><strong>Revlon duties (USA):</strong> If change of control occurs, board must seek highest shareholder value.<br><br><strong>US/Canada = Common Law. Germany/France = Civil Law.</strong></div>
+      </div>
+    </div>
+
+    <!-- CS: Debt & ESG -->
+    <div class="cs-page" id="cs-debt">
+      <div class="cs-card">
+        <div class="cs-card-title">Debt as a Governance Mechanism</div>
+        <div class="cs-row"><span class="cs-key">3 governance roles</span><span class="cs-val">1) Debt as discipline &nbsp; 2) Bank monitoring &nbsp; 3) Credit agency ratings</span></div>
+        <div class="cs-row"><span class="cs-key">Why debt disciplines</span><span class="cs-val">Fixed interest payments force managers to generate revenue; limits discretionary spending; missed payment → bankruptcy → job loss</span></div>
+        <div class="cs-row"><span class="cs-key">Covenants</span><span class="cs-val">Explicit contractual constraints; breach triggers immediate principal repayment</span></div>
+        <div class="cs-row"><span class="cs-key">Limitation</span><span class="cs-val">Limits flexibility for value-enhancing investments; works best for <strong>mature firms</strong></span></div>
+        <div class="cs-row"><span class="cs-key">Agency cost of debt</span><span class="cs-val">Creditors want money back (low risk); shareholders want wealth max (high risk) → conflict</span></div>
+        <div class="cs-row"><span class="cs-key">Debt as takeover defense</span><span class="cs-val">Makes firm less attractive by loading it with obligations; less free cash for acquirer</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Credit Rating Agencies</div>
+        <div class="cs-row"><span class="cs-key">Big 3</span><span class="cs-val"><strong>Moody's, S&amp;P, Fitch</strong></span></div>
+        <div class="cs-row"><span class="cs-key">Investment grade</span><span class="cs-val">AAA → BBB</span></div>
+        <div class="cs-row"><span class="cs-key">Speculative (junk)</span><span class="cs-val">BB → C</span></div>
+        <div class="cs-row"><span class="cs-key">Function</span><span class="cs-val">Assess ability to meet principal and interest; provide rating reports; monitor ongoing performance</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">ESG — Basics &amp; Problems</div>
+        <div class="cs-row"><span class="cs-key">ESG stands for</span><span class="cs-val">Environmental, Social, and Governance</span></div>
+        <div class="cs-row"><span class="cs-key">Related terms</span><span class="cs-val">SRI (Socially Responsible Investing), CSR (Corporate Social Responsibility)</span></div>
+        <div class="cs-row"><span class="cs-key">ESG fund growth</span><span class="cs-val">$1T (1995) → $12T (2018) in U.S.</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 1</span><span class="cs-val"><strong>No uniform disclosure standards</strong> — info self-reported, not audited (NACD 2020: biggest challenge)</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 2</span><span class="cs-val">No uniform system works across all industries</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 3</span><span class="cs-val">No clear methodology for weightings</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 4</span><span class="cs-val">No clear link between ESG ratings and stock performance</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 5</span><span class="cs-val">Different methodologies across agencies — which is correct?</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 6</span><span class="cs-val">No auditing of results; mainly qualitative factors forced into numbers</span></div>
+        <div class="cs-row"><span class="cs-key">Problem 7</span><span class="cs-val">Tying ESG to exec compensation makes measurement even more contentious</span></div>
+      </div>
+    </div>
+
+    <!-- CS: Boards -->
+    <div class="cs-page" id="cs-board">
+      <div class="cs-card">
+        <div class="cs-card-title">Board Dual Mandate</div>
+        <div class="cs-row"><span class="cs-key">Monitor</span><span class="cs-val">Hire/evaluate/compensate CEO; approve major decisions; ensure accurate reporting</span></div>
+        <div class="cs-val" style="padding:6px 0 0; font-size:12px; color:var(--text-dim)">Advise: Strategic counsel — new products, markets, M&amp;A, industry expertise</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Committee Functions</div>
+        <div class="cs-row"><span class="cs-key">Audit (mandatory CA)</span><span class="cs-val">Financial reporting, auditor oversight, internal controls, ethics/compliance</span></div>
+        <div class="cs-row"><span class="cs-key">Compensation</span><span class="cs-val">Set CEO pay &amp; performance goals; evaluate CEO performance; board compensation</span></div>
+        <div class="cs-row"><span class="cs-key">Nominating</span><span class="cs-val">Identify director candidates; manage board &amp; CEO evaluation; governance standards</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Fiduciary Duty (Canada)</div>
+        <div class="cs-row"><span class="cs-key">Duty of care</span><span class="cs-val">Act on an informed basis with diligence</span></div>
+        <div class="cs-row"><span class="cs-key">Duty of loyalty</span><span class="cs-val">Act in the corporation's interest, not personal interest</span></div>
+        <div class="cs-row"><span class="cs-key">Duty of candor</span><span class="cs-val">Disclose relevant information</span></div>
+        <div class="cs-row"><span class="cs-key">BCE case</span><span class="cs-val">Duty owed to <strong>the corporation</strong>; no group automatically prevails; directors may weigh all stakeholders</span></div>
+        <div class="cs-row"><span class="cs-key">Business judgement rule</span><span class="cs-val">Directors protected if acting in good faith, informed basis, and in corporation's best interest</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Board Structure Facts</div>
+        <div class="cs-row"><span class="cs-key">Average large board size</span><span class="cs-val">10 directors</span></div>
+        <div class="cs-row"><span class="cs-key">US majority rule</span><span class="cs-val">Majority of board must be <strong>independent</strong> directors</span></div>
+        <div class="cs-row"><span class="cs-key">Staggered board</span><span class="cs-val">3 classes; 1/3 up for election each year; antitakeover defense but reduces accountability</span></div>
+        <div class="cs-row"><span class="cs-key">Dual-class shares</span><span class="cs-val">Different vote counts per class; insiders hold high-vote class; ~20% of Canadian companies</span></div>
+        <div class="cs-row"><span class="cs-key">Busy director</span><span class="cs-val">Serves on 3+ boards; distributes effort unequally; governance concern = time constraints</span></div>
+        <div class="cs-row"><span class="cs-key">Independent director</span><span class="cs-val">No employment, family ties, or material business relationships with the company</span></div>
+      </div>
+    </div>
+
+    <!-- CS: Compensation -->
+    <div class="cs-page" id="cs-comp">
+      <div class="cs-card">
+        <div class="cs-card-title">Compensation Components &amp; Agency Cost Impact</div>
+        <table class="cs-table">
+          <tr><th>Component</th><th>Purpose</th><th>Agency Cost</th></tr>
+          <tr><td>Base salary</td><td>Attract/retain</td><td><span class="tag-yellow">Neutral</span></td></tr>
+          <tr><td>Annual bonus</td><td>Reward short-term performance</td><td><span class="tag-yellow">Depends on design</span></td></tr>
+          <tr><td>Stock options</td><td>Align with long-term value</td><td><span class="tag-yellow">Mixed — aligns but encourages risk &amp; manipulation</span></td></tr>
+          <tr><td>Restricted stock/RSU</td><td>Align &amp; retain; CEO bears downside</td><td><span class="tag-green">Mitigates</span></td></tr>
+          <tr><td>SARs</td><td>Reward stock growth without purchase</td><td><span class="tag-green">Mitigates</span></td></tr>
+          <tr><td>Golden parachute</td><td>Protect on change of control; reduce entrenchment</td><td><span class="tag-yellow">Mixed — reduces entrenchment; rewards failure</span></td></tr>
+          <tr><td>Clawback</td><td>Recover pay if goals weren't met</td><td><span class="tag-green">Mitigates (required by Dodd-Frank)</span></td></tr>
+          <tr><td>Perks</td><td>Attract talent</td><td><span class="tag-red">Increases — direct private benefit</span></td></tr>
+          <tr><td>Benchmarking</td><td>Set competitive pay vs. peer group</td><td><span class="tag-red">Increases — ratcheting effect</span></td></tr>
+        </table>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Key Concepts</div>
+        <div class="cs-row"><span class="cs-key">Ratcheting</span><span class="cs-val">If all firms target median or above → median inevitably rises. Benchmark peer groups can be gamed.</span></div>
+        <div class="cs-row"><span class="cs-key">Optimal contracting</span><span class="cs-val">CEO pay is result of <strong>efficient market forces</strong> — pay reflects true value</span></div>
+        <div class="cs-row"><span class="cs-key">Rent extraction</span><span class="cs-val">CEO pay is a result of <strong>market failure</strong> — CEOs use board influence to extract excess pay</span></div>
+        <div class="cs-row"><span class="cs-key">Say on pay</span><span class="cs-val">Dodd-Frank (2010); shareholders vote on exec pay — <strong>non-binding</strong></span></div>
+        <div class="cs-row"><span class="cs-key">Options: convexity</span><span class="cs-val">Value increases with volatility → incentivizes <strong>risk-taking</strong> (more R&amp;D, leverage, less diversification)</span></div>
+        <div class="cs-row"><span class="cs-key">Bullet-dodging</span><span class="cs-val">Delaying option grants until after bad news → grant at lower price</span></div>
+        <div class="cs-row"><span class="cs-key">Spring-loading</span><span class="cs-val">Granting options just before good news is released → instant gain</span></div>
+        <div class="cs-row"><span class="cs-key">Company size</span><span class="cs-val">Gabaix &amp; Landier (2008): <strong>company size is the #1 determinant of CEO pay</strong></span></div>
+        <div class="cs-row"><span class="cs-key">Perks (negative)</span><span class="cs-val">Employees/customers may view executive perks (e.g., private jet, WFH) negatively — PR risk</span></div>
+      </div>
+    </div>
+
+    <!-- CS: Insider Trading -->
+    <div class="cs-page" id="cs-insider">
+      <div class="cs-card">
+        <div class="cs-card-title">Insider Trading Fundamentals</div>
+        <div class="cs-row"><span class="cs-key">Insider definition</span><span class="cs-val">Anyone with access to <strong>material non-public information (MNPI)</strong> — officers, directors, lawyers, consultants, family, tippees</span></div>
+        <div class="cs-row"><span class="cs-key">Legal trading</span><span class="cs-val">Trading when NOT in possession of MNPI</span></div>
+        <div class="cs-row"><span class="cs-key">Illegal trading</span><span class="cs-val">Trading <em>on the basis of</em> MNPI, or tipping others who trade</span></div>
+        <div class="cs-row"><span class="cs-key">Tipping</span><span class="cs-val">50% of cases involve tipping; in 50% of those the tipper doesn't trade — still illegal</span></div>
+        <div class="cs-row"><span class="cs-key">MNPI examples</span><span class="cs-val">Mergers, accounting problems, dividend declarations, FDA approvals, major expansion</span></div>
+        <div class="cs-row"><span class="cs-key">Info "public" when</span><span class="cs-val">Generally <strong>2 business days</strong> after release</span></div>
+        <div class="cs-row"><span class="cs-key">Blackout window</span><span class="cs-val">Median: <strong>50 calendar days</strong> around material events</span></div>
+        <div class="cs-row"><span class="cs-key">Rule 10b5-1</span><span class="cs-val">Pre-established trading plan set while unaware of MNPI — valid defense (Martha Stewart defense)</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Sanctions</div>
+        <div class="cs-row"><span class="cs-key">Civil (SEC)</span><span class="cs-val">Disgorgement + up to 3× penalties; possible officer/director bar</span></div>
+        <div class="cs-row"><span class="cs-key">Criminal</span><span class="cs-val">Up to <strong>20 years</strong>; $5M fine (individual); $25M (corporation)</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Key Cases</div>
+        <div class="cs-row"><span class="cs-key">Martha Stewart</span><span class="cs-val">Sold ImClone based on broker tip about FDA rejection; 5 months prison; $30K fine; $137K civil penalty; 5-year officer bar</span></div>
+        <div class="cs-row"><span class="cs-key">Raj Rajaratnam</span><span class="cs-val">Galleon Group; 14 counts; cultivated network at Goldman, IBM, McKinsey; <strong>11 years prison; $150M fines</strong> — largest case ever</span></div>
+        <div class="cs-row"><span class="cs-key">Sam Waksal (ImClone)</span><span class="cs-val">Tipped family to sell before FDA rejection; classic insider trading; <strong>7 years prison</strong></span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Equity Ownership &amp; Risk</div>
+        <div class="cs-row"><span class="cs-key">Direct stock</span><span class="cs-val">One-for-one with stock price → motivates value protection; reduces risk appetite</span></div>
+        <div class="cs-row"><span class="cs-key">Stock options</span><span class="cs-val">Non-linear; increases in value with <strong>volatility</strong> → incentivizes risk-taking</span></div>
+        <div class="cs-row"><span class="cs-key">Hedging</span><span class="cs-val">Follows stock price run-ups; precedes underperformance → executives time trades opportunistically</span></div>
+        <div class="cs-row"><span class="cs-key">Target ownership plans</span><span class="cs-val">88% of top 100 U.S. companies have executive ownership guidelines</span></div>
+      </div>
+    </div>
+
+    <!-- CS: Market for Corporate Control -->
+    <div class="cs-page" id="cs-mcc">
+      <div class="cs-card">
+        <div class="cs-card-title">Takeover Types &amp; Value</div>
+        <table class="cs-table">
+          <tr><th>Type</th><th>Premium to Target</th><th>Acquirer Return</th></tr>
+          <tr><td>Friendly/solicited</td><td>~20% abnormal return</td><td>Zero or slightly negative</td></tr>
+          <tr><td>Hostile/unsolicited</td><td><strong>30–35% abnormal return</strong> (highest)</td><td>Negative (worse than friendly)</td></tr>
+          <tr><td>LBO</td><td>Significant premium paid</td><td>Depends on exit</td></tr>
+        </table>
+        <div class="cs-note">Acquirers generally <strong>underperform peers</strong> on a 1–3 year basis post-deal. Worse if equity-financed.</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Anti-Takeover Defenses</div>
+        <div class="cs-row"><span class="cs-key">Poison pill</span><span class="cs-val">Rights offering at deep discount floods market with shares; triggered at 15–20% threshold; doubles likelihood of defeating bid; premium 5–10% higher if accepted</span></div>
+        <div class="cs-row"><span class="cs-key">Staggered board</span><span class="cs-val">3-year terms; must win 2 elections 1 year apart; 1996–2000: no raider gained control through proxy contest</span></div>
+        <div class="cs-row"><span class="cs-key">White knight</span><span class="cs-val">Target finds friendlier acquirer</span></div>
+        <div class="cs-row"><span class="cs-key">White squire</span><span class="cs-val">Passive investor buys large block to frustrate bid</span></div>
+        <div class="cs-row"><span class="cs-key">Dual-class shares</span><span class="cs-val">Insiders hold high-vote class; public can't outvote them</span></div>
+        <div class="cs-row"><span class="cs-key">Debt recapitalization</span><span class="cs-val">Load up with debt to make firm less attractive; also disciplines managers</span></div>
+        <div class="cs-row"><span class="cs-key">Golden parachute</span><span class="cs-val">Expensive severance increases acquisition cost; works mainly for smaller companies</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Non-Strategic Reasons for Acquisitions (Agency Problems)</div>
+        <div class="cs-row"><span class="cs-key">Empire building</span><span class="cs-val">Acquire to manage larger enterprise — manager benefit, not shareholders'</span></div>
+        <div class="cs-row"><span class="cs-key">Hubris</span><span class="cs-val">Overconfidence that management can run target better</span></div>
+        <div class="cs-row"><span class="cs-key">Herding</span><span class="cs-val">Copying competitors' deal activity</span></div>
+        <div class="cs-row"><span class="cs-key">Compensation incentives</span><span class="cs-val">Avg CEO receives $29M in cash &amp; accelerated equity on change of control</span></div>
+        <div class="cs-row"><span class="cs-key">Revlon duties (USA)</span><span class="cs-val">If change of control, board must seek highest shareholder value — "no lipstick or shampoo required"</span></div>
+      </div>
+    </div>
+
+    <!-- CS: Succession -->
+    <div class="cs-page" id="cs-succession">
+      <div class="cs-card">
+        <div class="cs-card-title">CEO Succession Key Facts</div>
+        <div class="cs-row"><span class="cs-key">Global CEO turnover</span><span class="cs-val"><strong>~17% per year</strong> (trending higher)</span></div>
+        <div class="cs-row"><span class="cs-key">Failure rate</span><span class="cs-val">~50% of executives; ~35% of CEO turnovers are forced</span></div>
+        <div class="cs-row"><span class="cs-key">Cost of poor succession</span><span class="cs-val"><strong>$112B lost market value</strong>; $1.8B per CEO (PWC)</span></div>
+        <div class="cs-row"><span class="cs-key">Board preparedness</span><span class="cs-val">Only 51% can name a successor today; boards spend avg <strong>2 hours/year</strong> on succession</span></div>
+        <div class="cs-row"><span class="cs-key">Avg tenure</span><span class="cs-val">Dropped from 9.5 years (2000–04) to 8.5 years (2010–14)</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-title">Succession Models</div>
+        <table class="cs-table">
+          <tr><th>Model</th><th>Description</th><th>Key Risk</th></tr>
+          <tr><td>External candidate</td><td>Recruit proven CEO from outside</td><td>Unfamiliar with firm; expensive buyout; disruption</td></tr>
+          <tr><td>Heir apparent (COO)</td><td>Promote one internal candidate to COO/President</td><td>"Lifetime COO" risk; brings more of the same</td></tr>
+          <tr><td>Horse race</td><td>2+ internal candidates compete openly</td><td>Brain drain when losers resign; internal factions</td></tr>
+          <tr><td>Inside-outside</td><td>Develop internal talent + evaluate externals simultaneously</td><td>Complex; erosion of trust if process breaks down</td></tr>
+          <tr><td>Interim CEO</td><td>Temporary appointment (1 in 10 successions)</td><td>Can signal poor planning</td></tr>
+          <tr><td>Director-CEO</td><td>Board member assumes CEO role (e.g., GE 2018)</td><td>Signal of poor planning</td></tr>
+        </table>
+        <div class="cs-note"><strong>Succession responsibility:</strong> 37% full board | 31% nominating committee | 20% chairman | 11% incumbent CEO</div>
+      </div>
+    </div>
+  </div><!-- end cheatsheet-area -->
+</div><!-- end wrapper -->
+
+<script>
+// ============================================================
+// QUESTION BANK
+// ============================================================
+const BANK = {
+
+ch1: [
+  { q: "What is the primary purpose of corporate governance?", opts: ["Maximize short-term profits", "Prevent self-interested managers from acting against shareholder interests", "Minimize government regulation", "Increase employee satisfaction"], ans: 1, exp: "<strong>Corporate governance</strong> is a collection of control mechanisms to prevent self-interested managers from engaging in activities detrimental to shareholders and stakeholders.", topic: "CG Definition" },
+  { q: "Which of the following is NOT one of the four essential characteristics of a public corporation?", opts: ["Limited liability for investors", "Transferability of ownership", "Government ownership of majority shares", "Separation of legal ownership and management"], ans: 2, exp: "The four characteristics are: limited liability, transferable ownership, legal personality, and separation of ownership from management. Government ownership is not a defining feature of public corporations.", topic: "Public Corporation" },
+  { q: "The principal-agent problem arises because:", opts: ["Shareholders own too many shares", "Managers and owners have different objectives", "There are too many independent directors", "Accounting standards are unreliable"], ans: 1, exp: "<strong>Shareholders</strong> want firm value maximized; <strong>managers</strong> want personal utility (perks, empire building, job security). This divergence creates the agency problem.", topic: "Principal-Agent" },
+  { q: "Moral hazard in the context of corporate governance means:", opts: ["Directors fail to disclose conflicts", "One party takes undue risks knowing costs fall on the other party", "Shareholders sell their shares too early", "Auditors fail to detect fraud"], ans: 1, exp: "<strong>Moral hazard</strong> occurs when one party (e.g., managers) does not bear the full risk of their actions, so they engage in excessively risky behavior at the expense of the other party (shareholders).", topic: "Moral Hazard" },
+  { q: "Which of the following best describes 'adverse selection' in corporate governance?", opts: ["Directors are selected without shareholder approval", "Information asymmetry increases the likelihood of selecting inferior alternatives", "Executives are paid below market rate", "Independent directors resign unexpectedly"], ans: 1, exp: "<strong>Adverse selection</strong> results from information asymmetry — agents know more than principals, which increases the likelihood of principals choosing inferior options (e.g., a poor manager).", topic: "Adverse Selection" },
+  { q: "The Cadbury Report (1992) was primarily triggered by:", opts: ["The 2008 financial crisis", "High-profile UK corporate collapses", "U.S. Sarbanes-Oxley legislation", "Demands from the European Union"], ans: 1, exp: "The <strong>Cadbury Report (1992)</strong> was the first major modern CG framework, triggered by high-profile corporate collapses in the UK. It was chaired by Sir Adrian Cadbury.", topic: "Cadbury Report" },
+  { q: "Which governance principle is being violated when a manager uses free cash flow to build an empire rather than distribute dividends?", opts: ["Transparency", "Fairness", "Accountability", "All of the above"], ans: 3, exp: "Empire building using free cash flow violates <strong>accountability</strong> (manager not answering to shareholders), <strong>fairness</strong> (shareholders not receiving their returns), and <strong>transparency</strong> (motives hidden). All principles are implicated.", topic: "4 Principles" },
+  { q: "According to the Governance Index study, buying high-protection firms and selling low-protection firms generated:", opts: ["2.5% annual excess return", "5% annual excess return", "8.5% annual excess return", "12% annual excess return"], ans: 2, exp: "The landmark governance study found a strategy of buying high-protection firms and selling low-protection firms produced an <strong>8.5% annual excess return</strong>. Every 1-point increase toward fewer protections reduced market value by 8.9%.", topic: "Governance Evidence" },
+  { q: "Why can legislation alone not solve the agency problem?", opts: ["Laws are too expensive to draft", "Laws penalize good companies as much as bad ones, have unintended consequences, and can be worked around", "Governments refuse to regulate corporations", "Shareholders oppose legislation"], ans: 1, exp: "Legislation has three main limitations: it often <strong>penalizes good firms as much as bad ones</strong>, has <strong>unintended consequences</strong>, and companies find <strong>workarounds</strong>. Good governance must supplement law.", topic: "Limitations of Law" },
+  { q: "Which of the following is a classic example of an agency problem involving free cash flow?", opts: ["A CEO who returns excess cash to shareholders via dividends", "A CEO who uses excess cash to fund wasteful acquisitions", "A board that fires an underperforming CEO", "An audit committee that detects earnings manipulation"], ans: 1, exp: "When managers have <strong>free cash flow</strong>, they may invest in value-destroying projects or empire building rather than distributing it to shareholders. Shareholders prefer dividends so they control reinvestment.", topic: "Free Cash Flow" },
+  { q: "The 'separation of ownership and control' refers to:", opts: ["Selling shares on different stock exchanges", "Shareholders and managers being different people with potentially different goals", "The government regulating corporations separately from private ownership", "Directors being required to own no shares in the company"], ans: 1, exp: "As firms grow, owners (shareholders) and managers (executives) become different groups. This separation creates the need for governance mechanisms because managers may not act in shareholders' best interests.", topic: "Separation of Ownership" },
+  { q: "Which body defines corporate governance as 'ways in which suppliers of finance assure themselves of a return on their investment'?", opts: ["Cadbury Committee", "Shleifer & Vishny (1997)", "SEC", "World Bank"], ans: 1, exp: "<strong>Shleifer and Vishny (1997)</strong> defined corporate governance as the ways in which suppliers of finance assure themselves of a return on their investment — focusing on the protection of capital providers.", topic: "CG Definition" },
+  { q: "Dyck, Morse & Zingales (2013) found that corporate fraud costs investors approximately:", opts: ["5% of enterprise value", "14% of enterprise value", "22% of enterprise value", "35% of enterprise value"], ans: 2, exp: "When corporate fraud is uncovered, it costs investors approximately <strong>22% of enterprise value</strong>. The same study found a 14.5% annual probability that an average company commits fraud.", topic: "Agency Cost Evidence" },
+  { q: "The Yahoo/Microsoft example (2008) illustrates which agency problem?", opts: ["Free cash flow misuse", "Empire building", "Management refusing to sell at shareholder expense", "Excessive perquisites"], ans: 2, exp: "Yahoo's board rejected Microsoft's $44.6B offer (62% premium). The CEO resigned shortly after and the company was eventually sold to Verizon for far less. This is <strong>management entrenchment</strong> — refusing to sell to protect jobs at shareholders' expense.", topic: "Agency Problems" },
+  { q: "Which Cadbury recommendation specifically addresses the concentration of power at the top of a corporation?", opts: ["Wider use of independent directors", "Introduction of audit committees", "Separation of Chairman and CEO", "Code of best practices"], ans: 2, exp: "Separating the <strong>Chairman and CEO</strong> roles prevents one individual from controlling both the board and management, addressing the risk of unchecked executive power.", topic: "Cadbury Report" },
+],
+
+ch2: [
+  { q: "Which factor shapes corporate governance systems by determining how effectively poor corporate decisions are punished through stock price movements?", opts: ["Legal tradition", "Capital market efficiency", "Cultural values", "Accounting standards"], ans: 1, exp: "<strong>Capital market efficiency</strong> disciplines corporations — poor decisions lead to stock price declines, higher cost of capital, and increased risk of bankruptcy or hostile takeover.", topic: "CG Factors" },
+  { q: "Which country's governance system is best described as 'Anglo-Saxon' and uses a 'comply or explain' approach?", opts: ["United States", "Germany", "United Kingdom", "Japan"], ans: 2, exp: "The <strong>United Kingdom</strong> follows the Anglo-Saxon model and uses a 'comply or explain' approach under the UK Corporate Governance Code — companies must disclose why they didn't comply with any standard.", topic: "UK Governance" },
+  { q: "Germany's 'codetermination' principle refers to:", opts: ["The CEO and Chairman being the same person", "A two-tier board with employee representation on the supervisory board", "Government ownership of key industries", "Banks controlling voting rights", ], ans: 1, exp: "<strong>Codetermination</strong> is Germany's system of balancing employee and shareholder interests. Firms with ≥500 employees must give up to <strong>50%</strong> of supervisory board seats to labor representatives.", topic: "Germany" },
+  { q: "The 'Keiretsu' system in Japan involves:", opts: ["Government ownership of major corporations", "Cross-ownership among customers, suppliers, affiliates, and financiers", "A two-tier board with strong union representation", "Shareholder-centric governance focused on dividend maximization"], ans: 1, exp: "<strong>Keiretsu</strong> refers to Japan's system of strong interconnections among firms — cross-ownership creates networks that encourage cooperation and discourage hostile takeovers.", topic: "Japan" },
+  { q: "South Korea's Chaebol governance structure is characterized by:", opts: ["Highly dispersed ownership with active capital markets", "Family-controlled conglomerates with a powerful group chairman", "Government ownership and strong labor unions", "Mandatory independent director majorities"], ans: 1, exp: "<strong>Chaebols</strong> are groups of affiliated companies controlled by a powerful chairman who holds ultimate decision-making authority. They were historically insulated from market forces due to opaque ownership and lack of transparency.", topic: "South Korea" },
+  { q: "Which country's governance system is notable for wealthy families owning approximately 45% of equity value?", opts: ["Brazil", "India", "Russia", "China"], ans: 1, exp: "<strong>India</strong> still has inefficient capital markets, restrictions on foreign investment, and wealthy families dominating the economy — owning approximately 45% of equity value of all Indian companies.", topic: "India" },
+  { q: "What does Clause 49 refer to in the context of corporate governance?", opts: ["A provision in the US Dodd-Frank Act", "India's governance standards for listed companies", "Germany's codetermination law", "Canada's Business Corporations Act"], ans: 1, exp: "<strong>Clause 49</strong> (1999) was incorporated by the Securities and Exchange Board of India to set governance standards for all companies listed on the Indian Stock Exchange — requiring majority non-executive directors, audit committee, and CEO/CFO certification.", topic: "India" },
+  { q: "Brazil's Novo Mercado is significant because:", opts: ["It was the first stock exchange to ban insider trading", "Companies listed on it face the most stringent governance requirements and have outperformed the index", "It is the only exchange that allows dual-class shares", "It requires all boards to have majority labor representation"], ans: 1, exp: "<strong>Novo Mercado</strong> is Bovespa's highest governance tier. Requirements include voting-only shares, 25% free float, at least 5 directors (20% independent), IFRS/GAAP reporting, and tag-along rights. Studies show Novo Mercado stocks outperformed the index.", topic: "Brazil" },
+  { q: "Russia's corporate governance is primarily characterized by:", opts: ["Strong institutional investor monitoring", "Concentrated ownership, insider control, and heavy government intervention", "Effective capital markets with dispersed ownership", "Stakeholder-centric governance with strong labor representation"], ans: 1, exp: "Russian governance is notorious for <strong>concentrated ownership</strong>, <strong>insider control</strong>, <strong>weak legal protections for minorities</strong>, and government intervention — including illegal methods like forced bankruptcy to seize assets.", topic: "Russia" },
+  { q: "Which country requires directors to act in the best interests of the corporation, explicitly recognizing shareholders, employees, creditors, consumers, governments, and the environment?", opts: ["United States", "United Kingdom", "Canada", "Germany"], ans: 2, exp: "<strong>Canada's Business Corporations Act (CBCA)</strong>, enhanced by Bill C-97 (2019), explicitly requires directors to consider a broad range of stakeholders — moving Canada toward stakeholder primacy.", topic: "Canada" },
+  { q: "The US/Canada follow common law; Germany and France follow:", opts: ["Stakeholder law", "Civil law", "Corporate law", "Federal law"], ans: 1, exp: "The US and Canada follow <strong>common law</strong> traditions (judge-made law, precedent). Germany and France follow <strong>civil law</strong> (codified statutes), which tends to offer different investor protections.", topic: "Legal Tradition" },
+  { q: "Under the BCE v. 1976 Debenture Holders (2008) ruling, which party lost value when the company was bought out?", opts: ["Shareholders", "Debenture holders", "The government", "Employees"], ans: 1, exp: "<strong>Debenture holders</strong> (bondholders) saw the value of their financial instruments drop approximately 20% as a result of the BCE buyout — which benefited shareholders but harmed creditors. The case clarified that directors owe duty to the corporation, not exclusively to shareholders.", topic: "BCE Case" },
+  { q: "In China, what are the three categories of public shares?", opts: ["Class A, B, and C shares", "Common, preferred, and convertible shares", "A shares (domestic/renminbi), B shares (domestic/foreign currency), H shares (foreign/Hong Kong)", "Government, founder, and public shares"], ans: 2, exp: "Chinese public companies issue three types of shares: <strong>A shares</strong> (domestic investors, renminbi), <strong>B shares</strong> (domestic investors, foreign currency), and <strong>H shares</strong> (foreign investors, Hong Kong dollars).", topic: "China" },
+  { q: "As economies globalize, formerly closed economies face pressure from all EXCEPT:", opts: ["International investors demanding rights and returns", "Convergence toward international governance standards", "Activist investors and hedge funds", "Governments mandating stakeholder primacy globally"], ans: 3, exp: "Globalization pressures include capital market financing, international investor demands, hostile corporate control markets, and convergence toward international standards. There is no global mandate for stakeholder primacy — it remains country-specific.", topic: "Globalization" },
+  { q: "Which country's governance was reformed in 2002 to allow companies to choose between the traditional system and Western-style independent audit, nomination, and compensation committees?", opts: ["China", "South Korea", "Japan", "India"], ans: 2, exp: "In <strong>2002</strong>, the Japanese Ministry of Justice modified the law to allow companies to choose between the Keiretsu board structure and one with majority-independent audit, nomination, and compensation committees.", topic: "Japan" },
+],
+
+ch2b: [
+  { q: "Which of the following is NOT one of the three governance roles of corporate debt?", opts: ["Debt as a disciplinary mechanism", "Monitoring by institutional lenders", "Monitoring and rating by credit agencies", "Shareholder proxy voting incentives"], ans: 3, exp: "The three governance roles of debt are: (1) debt itself as discipline, (2) bank monitoring, and (3) credit agency monitoring/rating. Shareholder proxy voting is an equity governance mechanism, not related to debt.", topic: "Debt Governance" },
+  { q: "According to Bennett Stewart, left to themselves, managers would rather run:", opts: ["Highly leveraged firms with minimal cash", "All-equity financed firms with substantial cash reserves", "Government-controlled companies", "Firms with complex debt structures"], ans: 1, exp: "Stewart argued that <strong>managers prefer all-equity firms with large cash reserves</strong> — this insulates them from consequences of poor decisions and gives them discretionary cash to waste. Debt is the antidote to this complacency.", topic: "Role of Debt" },
+  { q: "How does debt act as a disciplinary mechanism for management?", opts: ["It forces managers to report to the government", "Fixed interest payments require managers to generate sufficient revenue, limiting wasteful spending", "It gives creditors voting rights at shareholder meetings", "It increases stock price volatility"], ans: 1, exp: "Debt imposes <strong>fixed interest obligations</strong>. Managers must generate enough revenue to cover them. Missing a payment allows creditors to force bankruptcy, threatening the manager's job — this disciplines behavior.", topic: "Debt Discipline" },
+  { q: "What happens when a debt covenant is breached?", opts: ["The company gets a lower credit rating automatically", "The board fires the CEO", "It typically triggers a requirement for the firm to repay the loan principal immediately", "The government takes over management"], ans: 2, exp: "<strong>Debt covenants</strong> are explicit contractual obligations. Breaching a covenant (e.g., falling below a minimum cash ratio) typically triggers <strong>immediate repayment of principal</strong> — a severe consequence that constrains management behavior.", topic: "Covenants" },
+  { q: "For which type of firm is debt most effective as a governance mechanism?", opts: ["High-growth tech startups", "Mature firms with stable cash flows", "Government-owned enterprises", "Non-profit organizations"], ans: 1, exp: "Debt works best as a governance tool for <strong>mature firms</strong> with stable, predictable cash flows. For high-growth firms, debt's rigidity limits flexibility for value-enhancing investments when opportunities arise suddenly.", topic: "Debt Limitations" },
+  { q: "What is the key tension between creditors and stockholders that creates agency costs of debt?", opts: ["Creditors want dividends while stockholders want reinvestment", "Creditors want their money back while stockholders want to maximize wealth (sometimes through risky projects)", "Creditors want higher executive pay while stockholders want lower pay", "Both groups want the same outcome but for different reasons"], ans: 1, exp: "<strong>Creditors</strong> want repayment of principal and interest (prefer low risk). <strong>Stockholders</strong> want wealth maximization (may prefer riskier projects that have asymmetric payoffs). This conflict creates agency costs of debt.", topic: "Agency Cost of Debt" },
+  { q: "Which of the following is NOT one of the 'Big 3' credit rating agencies?", opts: ["Moody's", "Fitch", "Bloomberg", "S&P"], ans: 2, exp: "The 'Big 3' credit rating agencies are <strong>Moody's, S&P (Standard & Poor's), and Fitch</strong>. Bloomberg is a financial data and media company but not a credit rating agency.", topic: "Credit Ratings" },
+  { q: "What does a BBB credit rating indicate?", opts: ["Speculative/junk grade", "The lowest investment grade", "Default imminent", "The highest investment grade"], ans: 1, exp: "<strong>BBB is the lowest investment grade</strong> rating. Investment grade runs AAA → AA → A → BBB. Below BBB (BB and lower) is speculative or 'junk' grade. Falling from BBB to BB is called a 'fallen angel.'", topic: "Credit Ratings" },
+  { q: "ESG stands for:", opts: ["Equity, Stakeholder, Governance", "Environmental, Social, and Governance", "Efficiency, Sustainability, and Growth", "External, Strategic, and Governance"], ans: 1, exp: "<strong>ESG — Environmental, Social, and Governance</strong> — is a framework for evaluating a company's impact and conduct beyond financial performance, addressing stakeholder needs beyond shareholders.", topic: "ESG Basics" },
+  { q: "What was the approximate amount invested in ESG funds in the U.S. in 2018?", opts: ["$1 trillion", "$5 trillion", "$12 trillion", "$20 trillion"], ans: 2, exp: "ESG fund assets grew from less than <strong>$1 trillion in 1995</strong> to approximately <strong>$12 trillion in 2018</strong> in the United States, reflecting massive growth in sustainable investing.", topic: "ESG Basics" },
+  { q: "According to the 2020 NACD survey, what is the single greatest challenge directors face regarding ESG?", opts: ["Lack of shareholder interest in ESG", "High cost of ESG implementation", "Lack of uniform disclosure standards", "Too many ESG rating agencies"], ans: 2, exp: "The <strong>2020 NACD (National Association of Corporate Directors) survey</strong> found that lack of <strong>uniform disclosure standards</strong> was the single greatest challenge directors faced in providing oversight of ESG matters.", topic: "ESG Problems" },
+  { q: "Which of the following is a valid criticism of ESG ratings?", opts: ["They are too closely tied to stock price performance", "Companies are legally required to disclose ESG data uniformly", "ESG information is self-reported with no independent auditing", "ESG ratings are the same across all rating agencies"], ans: 2, exp: "A major flaw of ESG ratings is that information is <strong>generally volunteered by companies — not independently audited</strong>. An agency may assume non-disclosure means a company meets industry standards, introducing significant bias.", topic: "ESG Problems" },
+  { q: "When bondholders believe stockholders might take risky actions at their expense, they can protect themselves by:", opts: ["Demanding seats on the board", "Demanding higher interest rates or writing restrictive covenants", "Converting their bonds to equity", "Reporting to the SEC"], ans: 1, exp: "Bondholders who anticipate risky stockholder behavior can <strong>demand higher interest rates</strong> (to compensate for risk) or <strong>write restrictive covenants</strong> (direct cost of monitoring + indirect cost of lost investments).", topic: "Agency Cost of Debt" },
+  { q: "CEO activism is described as a 'double-edged sword' because:", opts: ["CEOs are legally prohibited from taking public stances", "The public supports activism on some issues but not on contentious political/social issues like abortion or religion", "Activism always increases firm value", "Activism only occurs in large companies"], ans: 1, exp: "Research shows the public <strong>supports</strong> CEO activism on environment, healthcare, poverty, and taxes, but is <strong>less supportive</strong> of CEO stances on gun control, abortion, politics, and religion — making it risky.", topic: "CEO Activism" },
+  { q: "Spring-loading of stock options refers to:", opts: ["Delaying option grants until after bad news is released", "Granting options just before good news is released so they immediately gain value", "Giving options with a below-market strike price", "Accelerating vesting based on performance targets"], ans: 1, exp: "<strong>Spring-loading</strong> means granting options just before positive news is released — the stock price rises immediately after, making the options instantly valuable. <strong>Bullet-dodging</strong> is the opposite: delaying grants until after bad news so the strike price is lower.", topic: "Options Manipulation" },
+],
+
+ch35: [
+  { q: "Under Canada's fiduciary duty framework (BCE case), directors owe their duty to:", opts: ["Shareholders exclusively", "The corporation as a whole", "The federal government", "The largest single shareholder"], ans: 1, exp: "The <strong>BCE v. 1976 Debenture Holders (2008 SCC)</strong> ruling established that directors owe their fiduciary duty to <strong>the corporation</strong> — not exclusively to shareholders. Directors may consider interests of employees, creditors, consumers, governments, and the environment.", topic: "Fiduciary Duty" },
+  { q: "The audit committee is mandatory in Canada but which committees are NOT mandatory?", opts: ["Compensation and nomination committees", "Audit and risk committees", "Finance and governance committees", "Investment and ethics committees"], ans: 0, exp: "In Canada, only the <strong>audit committee</strong> is mandatory for listed companies. <strong>Compensation and governance/nomination committees</strong> are not mandatory — though most large companies have them.", topic: "Board Committees" },
+  { q: "Which of the following best describes an independent director?", opts: ["A director who owns the most company shares", "A director with no material business, family, or employment ties to the company", "A director who works full-time for the company", "A director elected by employees"], ans: 1, exp: "An <strong>independent director</strong> has no recent employment at the company or affiliates, no close family members with material ties, no company compensation beyond director fees, and no material business relationships.", topic: "Independent Directors" },
+  { q: "What is the 'Business Judgement Rule'?", opts: ["The rule that boards must always maximize short-term profit", "Legal protection for directors who act in good faith, on an informed basis, in the corporation's best interest", "The rule requiring boards to get shareholder approval for all decisions", "The requirement for boards to hire external consultants for major decisions"], ans: 1, exp: "The <strong>Business Judgement Rule</strong> protects directors from liability when decisions are made in <strong>good faith</strong>, on an <strong>informed basis</strong>, and in the <strong>corporation's best interests</strong> — even if the decision turns out badly.", topic: "Business Judgement Rule" },
+  { q: "What is the primary risk of having a very large board of directors?", opts: ["Too many independent directors", "Slow decision-making, free-riding, and diffusion of responsibility", "Insufficient expertise for complex decisions", "Inability to form committees"], ans: 1, exp: "Large boards suffer from <strong>slow decision-making</strong>, <strong>less candid discussion</strong>, <strong>diffusion of responsibility</strong>, <strong>risk aversion</strong>, and <strong>free-riding</strong>. Research associates large boards with lower firm value.", topic: "Board Size" },
+  { q: "A staggered (classified) board means:", opts: ["All directors are elected every year", "Directors are grouped into classes; only one class stands for re-election each year", "The Chair and CEO roles alternate each year", "Directors are appointed by the government"], ans: 1, exp: "A <strong>staggered board</strong> divides directors into 3 classes with 3-year terms. Only one class (roughly 1/3) stands for election each year. This makes hostile takeovers very difficult — a raider must win two elections one year apart.", topic: "Staggered Board" },
+  { q: "The 'horse race' succession model primarily risks:", opts: ["Attracting poorly qualified candidates", "A brain drain when losing candidates resign", "Revealing succession plans to competitors", "The CEO refusing to step down"], ans: 1, exp: "The <strong>horse race</strong> pits two or more internal candidates against each other openly. The main risk is that losing candidates — who are often highly talented — will <strong>resign</strong> once the winner is announced, causing a talent exodus.", topic: "Succession" },
+  { q: "Which of the following is NOT a function of the nominating committee?", opts: ["Identifying qualified director candidates", "Managing the board evaluation process", "Setting CEO performance-related goals", "Determining governance standards for the corporation"], ans: 2, exp: "Setting CEO performance goals is the role of the <strong>compensation committee</strong>. The nominating committee focuses on director recruitment, board evaluation, CEO evaluation process, and governance standards.", topic: "Nominating Committee" },
+  { q: "According to Warren Buffett, what frequently prevents directors from asking hard questions?", opts: ["Lack of financial expertise", "Collegiality that trumps independence", "Fear of SEC investigation", "Overly complex board procedures"], ans: 1, exp: "Buffett famously admitted that in boardrooms, '<strong>collegiality trumped independence</strong>' — directors were too polite to challenge management even when proposals were counter to shareholder interests.", topic: "Board Limitations" },
+  { q: "What is the key governance concern illustrated by the Lehman Brothers board (2008)?", opts: ["Too few directors on the board", "Directors were not paid enough", "The board had 10 independent directors but they lacked relevant financial/risk expertise", "The board had too many insiders"], ans: 2, exp: "Lehman's board had 10 of 11 directors as outsiders/independents — but the board was dominated by elderly former executives (avg age 75) with little relevant banking or risk experience. Independence alone does not guarantee effective oversight.", topic: "Board Independence" },
+  { q: "Dual-class shares are described as 'fighting shares' because:", opts: ["They create conflict between management and shareholders", "Different share classes have different voting rights, allowing insiders to maintain control regardless of economic ownership", "Two companies fight to acquire the same target", "The shares can only be transferred in a hostile takeover"], ans: 1, exp: "<strong>Dual-class shares</strong> give different voting rights to different share classes. Insiders hold the high-vote class, allowing them to maintain voting control even when they own a small economic stake — enabling them to 'fight off' unwanted influences.", topic: "Dual-Class Shares" },
+  { q: "What was the key governance failure in the Enron board case?", opts: ["The board was too small to provide oversight", "The board was 'captive' — directors had financial ties to Enron or received donations from Enron", "There were no independent directors on the board", "The board met too infrequently"], ans: 1, exp: "Enron's board epitomized a <strong>'captive' board</strong> — nearly every director had financial or personal ties to Enron (received donations, had business arrangements, or their charities benefited from Enron). Directors paid $13M out of pocket in the class-action settlement.", topic: "Board Case Studies" },
+  { q: "In Canada, the duty owed by directors under the CBCA is owed to:", opts: ["The corporation's shareholders", "The corporation itself", "The federal government", "The corporation's creditors"], ans: 1, exp: "Canada's <strong>CBCA</strong> (Canada Business Corporations Act) stipulates that the fiduciary duty of directors is owed to the <strong>corporation</strong> — not to shareholders, creditors, or government. This was confirmed by the BCE Supreme Court ruling.", topic: "Fiduciary Duty" },
+  { q: "Which committee is responsible for overseeing the choice of accounting policies and the independence of external auditors?", opts: ["Compensation Committee", "Audit Committee", "Nominating Committee", "Finance Committee"], ans: 1, exp: "The <strong>Audit Committee</strong> oversees financial reporting, monitors accounting policy choices, oversees the hiring, performance, and <strong>independence of external auditors</strong>, and monitors internal controls and compliance.", topic: "Audit Committee" },
+  { q: "The average large publicly held firm has approximately how many directors?", opts: ["5", "10", "20", "30"], ans: 1, exp: "The average large, publicly held firm has <strong>10 directors</strong> on its board. The average small, privately held company has 4–5. Boards have shrunk from 16–20 in the 1970s to 9–11 today.", topic: "Board Size" },
+],
+
+ch7: [
+  { q: "Approximately what percentage of CEO turnovers are 'forced' (i.e., involuntary)?", opts: ["10%", "20%", "35%", "50%"], ans: 2, exp: "Research (Bushman, Dai & Wang, 2010) found approximately <strong>35%</strong> (800 of 1,800) of CEO turnover events were forced — meaning the CEO was pushed out rather than departing voluntarily.", topic: "CEO Turnover" },
+  { q: "Global CEO turnover is approximately:", opts: ["5% per year", "10% per year", "17% per year", "25% per year"], ans: 2, exp: "Global CEO turnover is approximately <strong>17% per year</strong> — and it is trending higher over previous years. Average CEO tenure has declined from 9.5 years (2000–04) to 8.5 years (2010–14).", topic: "CEO Turnover" },
+  { q: "What is the estimated cost to large companies when CEO succession is unplanned?", opts: ["$12 billion in lost market value", "$56 billion in lost market value", "$112 billion in lost market value", "$200 billion in lost market value"], ans: 2, exp: "Research estimates that large companies lose an estimated <strong>$112 billion more in market value</strong> in the year before and after a CEO transition when succession is unplanned vs. planned. PWC estimates $1.8B per CEO.", topic: "Succession Cost" },
+  { q: "The 'heir apparent' model of CEO succession involves:", opts: ["Hiring an external candidate with proven CEO experience", "Promoting two internal candidates to compete for the role", "Appointing a board member to serve as interim CEO", "Promoting one leading internal candidate to President/COO to groom for the CEO role"], ans: 3, exp: "The <strong>heir apparent (COO/President) model</strong> designates one internal candidate as the presumed successor by promoting them to COO or President — allowing the board to observe their performance before promoting them to CEO.", topic: "Succession Models" },
+  { q: "Which succession model is most likely to cause a 'brain drain'?", opts: ["External candidate", "Heir apparent", "Horse race", "Inside-outside model"], ans: 2, exp: "The <strong>horse race</strong> model is most likely to cause a brain drain because it pits multiple internal candidates against each other publicly. The losing candidates typically resign after the winner is announced — taking their talent elsewhere.", topic: "Horse Race" },
+  { q: "A company has 2 hours per year on CEO succession planning. This represents:", opts: ["Best practice — boards should focus on current operations", "A significant governance gap given the cost of poor succession", "The required minimum under Canadian law", "Above-average time spent compared to peers"], ans: 1, exp: "Research shows boards spend an average of only <strong>2 hours per year</strong> on succession — a major governance gap given that poor succession costs companies billions. Only 51% of boards can name a permanent successor today.", topic: "Board Preparedness" },
+  { q: "What percentage of companies could name a permanent CEO successor if one were needed immediately?", opts: ["90%", "75%", "51%", "30%"], ans: 2, exp: "Survey data shows only <strong>51%</strong> of companies could name a permanent successor if required immediately. 39% report having zero viable internal candidates.", topic: "Board Preparedness" },
+  { q: "The 'inside-outside' model of succession is distinct because:", opts: ["It only considers external candidates", "It develops internal talent while simultaneously evaluating external candidates", "It asks the current CEO to recommend a successor", "It uses a board member as interim CEO"], ans: 1, exp: "The <strong>inside-outside model</strong> combines internal talent development with external candidate evaluation simultaneously — leveling the field and providing external validation that the best CEO was selected.", topic: "Succession Models" },
+  { q: "Why don't boards engage in rigorous succession planning?", opts: ["They believe the current CEO will never leave", "They are reluctant to antagonize the incumbent CEO, and may lack internal talent development processes", "Succession planning is not considered a board responsibility", "Shareholders oppose board involvement in CEO selection"], ans: 1, exp: "Common reasons boards avoid succession planning: <strong>reluctance to antagonize the incumbent CEO</strong>, misalignment of hiring criteria with strategy, viewing succession as talent selection (not risk management), and inadequate internal development programs.", topic: "Why Boards Don't Plan" },
+  { q: "In roughly what percentage of CEO successions is an internal replacement chosen?", opts: ["30–40%", "50–60%", "70–80%", "90–95%"], ans: 2, exp: "Approximately <strong>70–80%</strong> of CEO successions involve an internal replacement. Companies with strong performance are more likely to select an insider. External CEOs also receive higher first-year compensation as they must be bought out of contracts.", topic: "Internal vs External" },
+  { q: "What characteristic is associated with FAILED CEOs in the supply-side research?", opts: ["Humble and feedback-seeking", "Arrogant, fail to listen, and selfish", "Too focused on long-term strategy", "Overly deferential to the board"], ans: 1, exp: "Research on failed CEOs shows they are characterized by <strong>arrogance, failure to listen, and selfishness</strong>. Successful CEOs, by contrast, tend to be humble, feedback-seeking, and unselfish.", topic: "CEO Characteristics" },
+  { q: "Which body is most commonly given primary responsibility for CEO succession?", opts: ["The incumbent CEO", "The nominating committee", "The full board of directors", "External search consultants"], ans: 2, exp: "According to Conference Board data: <strong>37% of companies assign succession to the full board</strong>, 31% to the nominating/governance committee, 20% to the chairman/lead director, and only 11% to the CEO.", topic: "Succession Responsibility" },
+],
+
+ch8: [
+  { q: "According to Gabaix and Landier (2008), what is the single largest determinant of CEO pay?", opts: ["CEO's educational background", "Company size", "Industry performance", "Board composition"], ans: 1, exp: "<strong>Gabaix and Landier (2008)</strong> studied S&P 500 companies from 1971–2004 and found that changes in CEO pay are almost entirely explained by <strong>company size</strong>. A six-fold increase in company size (1980–2003) led to a six-fold increase in CEO pay.", topic: "Pay Determinants" },
+  { q: "The 'ratcheting effect' in CEO compensation benchmarking refers to:", opts: ["Decreasing CEO pay when company performance falls", "The inevitable upward movement of median pay when all firms target the median or above", "CEOs reducing their compensation voluntarily", "Boards paying below the median to conserve cash"], ans: 1, exp: "If all companies want to pay their CEO at or above the <strong>50th percentile</strong>, the median pay level inevitably rises over time — this is the <strong>ratcheting effect</strong>. It structurally inflates executive compensation industry-wide.", topic: "Benchmarking" },
+  { q: "'Rent extraction' theory of CEO compensation argues:", opts: ["CEO pay reflects the competitive market for executive talent", "CEOs exploit their influence over boards to receive compensation above what a competitive market would produce", "CEO pay should be tied entirely to rental income from company assets", "Boards intentionally underpay CEOs to conserve shareholder value"], ans: 1, exp: "<strong>Rent extraction</strong> theory holds that CEO pay is a result of <strong>market failure</strong> — CEOs use their influence over boards to extract excess compensation above competitive levels. This contrasts with optimal contracting, which sees pay as market-determined.", topic: "Pay Theories" },
+  { q: "What makes stock options different from direct stock holdings in terms of risk incentives?", opts: ["Options decrease in value when the stock price rises", "Options create convexity — they increase in value with volatility, incentivizing risk-taking", "Options provide immediate dividends to the CEO", "Options cannot be sold after vesting"], ans: 1, exp: "Stock options have a <strong>non-linear (convex) payoff</strong> — they increase in value with both stock price increases AND stock price volatility. This incentivizes CEOs to take on more risk, which can be either value-creating or excessively risky.", topic: "Stock Options" },
+  { q: "What is a clawback provision?", opts: ["A provision allowing the CEO to buy back their shares at a discount", "A provision allowing the board to recover performance-based compensation when goals weren't genuinely achieved", "A golden parachute clause that activates in a hostile takeover", "A restriction on insider trading within 90 days of earnings"], ans: 1, exp: "<strong>Clawback provisions</strong> allow boards to reclaim performance-based compensation (bonuses, equity grants) when it's determined that performance goals were not actually met — e.g., due to financial restatements or fraud. Mandated by the Dodd-Frank Act.", topic: "Clawback" },
+  { q: "What did the Dodd-Frank Act (2010) mandate regarding executive compensation?", opts: ["Required all U.S. companies to have a compensation committee of independent directors and introduced non-binding say-on-pay votes", "Required all CEO compensation to be in equity only", "Banned golden parachutes for all public companies", "Required compensation to be approved by the SEC"], ans: 0, exp: "<strong>Dodd-Frank (2010)</strong> required listed companies to have a compensation committee of independent directors AND introduced '<strong>say on pay</strong>' — a non-binding shareholder vote on executive compensation. Non-binding means companies don't have to follow the vote.", topic: "Dodd-Frank" },
+  { q: "A CEO receives stock options with a strike price of $10. Three years later the stock trades at $25. What is the value of the option?", opts: ["$25", "$10", "$15", "$35"], ans: 2, exp: "The intrinsic value of an option is: <strong>current stock price − strike price = $25 − $10 = $15</strong>. If the stock trades BELOW the strike price, the option is 'underwater' and worth nothing.", topic: "Stock Options" },
+  { q: "Which compensation element aligns CEO interests with shareholders but may DECREASE risk-taking?", opts: ["Stock options", "Golden parachutes", "Direct equity/stock ownership", "Annual bonuses"], ans: 2, exp: "<strong>Direct equity ownership</strong> (restricted stock) creates one-for-one wealth alignment with shareholders — if the stock falls, the CEO loses wealth. This aligns interests but may make the CEO <strong>risk-averse</strong> (they protect existing value rather than swinging for home runs).", topic: "Equity Compensation" },
+  { q: "What is the typical target when boards benchmark long-term (equity) CEO pay?", opts: ["25th percentile of peer group", "50th percentile of peer group", "75th percentile of peer group", "90th percentile of peer group"], ans: 2, exp: "Common practice targets cash compensation at the <strong>50th percentile</strong> and long-term (equity) pay at the <strong>75th percentile</strong> of the peer group — building in a structural premium for long-term incentives.", topic: "Benchmarking" },
+  { q: "Which of the following is a valid criticism of golden parachutes?", opts: ["They prevent hostile takeovers entirely", "They reward executives for failure — CEO receives large payouts even if terminated for poor performance", "They reduce the CEO's motivation to perform day-to-day", "They dilute shareholder equity immediately"], ans: 1, exp: "The main criticism of golden parachutes is that they <strong>reward failure</strong> — a CEO can underperform for years, be fired, and still receive tens of millions in severance. They are also not tied to the takeover premium, so they don't necessarily improve deal terms.", topic: "Golden Parachutes" },
+  { q: "Say-on-pay votes under Dodd-Frank are described as 'non-binding.' This means:", opts: ["Companies must follow the shareholder vote", "Companies are not legally required to change compensation even if shareholders vote against it", "Only institutional shareholders can vote", "The vote applies only to the CEO and not other executives"], ans: 1, exp: "'<strong>Non-binding</strong>' means the shareholder vote on executive pay is advisory only — the board <strong>does not legally have to follow the vote</strong>. However, a negative vote sends a strong signal that may create shareholder pressure.", topic: "Say on Pay" },
+  { q: "What was the average CEO compensation from perquisites (perks) among Fortune 500 companies in recent years?", opts: ["All Fortune 500 companies offer zero perks", "About 85% of Fortune 500 companies offer CEO perks, though the number of perks has declined since 2008", "Perks are now mandated by the SEC", "Perks were completely eliminated by Dodd-Frank"], ans: 1, exp: "About <strong>85% of Fortune 500 companies</strong> offer perks to their CEOs. However, the percentage of companies offering 3+ perks dropped from 60% to 30% since 2008, and those dropping perks entirely rose from 6% to 15%.", topic: "Perquisites" },
+  { q: "The compensation committee is responsible for all of the following EXCEPT:", opts: ["Setting CEO compensation", "Determining performance-related goals for the CEO", "Identifying and selecting new board members", "Setting board member compensation"], ans: 2, exp: "Identifying and selecting <strong>new board members</strong> is the responsibility of the <strong>nominating committee</strong>. The compensation committee handles CEO pay, performance goals, CEO performance monitoring, and board compensation.", topic: "Compensation Committee" },
+  { q: "What is a Stock Appreciation Right (SAR)?", opts: ["A right to purchase shares at a future date at today's price", "A bonus payment equal to the increase in stock price over a period — the CEO never has to exercise the right to receive income", "A restriction on selling shares for a defined period", "A discount offered to employees purchasing company stock"], ans: 1, exp: "A <strong>SAR</strong> grants the executive a bonus equal to the increase in stock price between grant date and exercise date — without requiring the executive to buy shares. Example: 1,000 SARs, stock rises from $10 to $20 = $10,000 bonus.", topic: "SAR" },
+  { q: "Phantom stock appreciation rights differ from SARs because they:", opts: ["Are only available to the CEO, not other executives", "Require the executive to remain employed for many years or until retirement to receive the benefit", "Cannot be linked to stock price performance", "Are only paid out when the company is acquired"], ans: 1, exp: "<strong>Phantom stock</strong> pays a bonus based on stock value (appreciation or full value) but requires the executive to meet two conditions: remain employed for many years <strong>or</strong> retire from the company before receiving the benefit.", topic: "Phantom Stock" },
+],
+
+ch9: [
+  { q: "An insider, under securities law, is best defined as:", opts: ["Only the CEO and CFO of a public company", "Any person with access to material non-public information about a company", "A shareholder who owns more than 5% of outstanding shares", "A board member who serves on the audit committee"], ans: 1, exp: "An <strong>insider</strong> is anyone — officer, director, employee, advisor, lawyer, or tippee — who has access to <strong>material non-public information (MNPI)</strong>. The law is not limited to formal corporate roles.", topic: "Insider Definition" },
+  { q: "Which of the following constitutes 'material non-public information'?", opts: ["Last quarter's earnings that have already been publicly disclosed", "An upcoming merger that has not yet been announced", "The company's current stock price", "A competitor's publicly available annual report"], ans: 1, exp: "<strong>Material non-public information</strong> includes any information that (a) relates to the company and (b) would materially affect the stock price if released. An <strong>upcoming unannounced merger</strong> is a classic example.", topic: "MNPI" },
+  { q: "In the ImClone/Martha Stewart case, Martha Stewart was convicted primarily for:", opts: ["Insider trading — trading on material non-public information", "Obstruction of justice and making false statements to investigators (not technically insider trading)", "Securities fraud for spreading false information", "Failing to disclose her holdings within the required timeframe"], ans: 1, exp: "Stewart was actually convicted of <strong>obstruction of justice and making false statements</strong> to investigators — not technically insider trading itself. However, her stock sale was based on a tip from her broker about Sam Waksal dumping ImClone shares before FDA rejection.", topic: "ImClone Case" },
+  { q: "Rule 10b5-1 protects executives from insider trading liability when:", opts: ["They sell shares only on days when markets are closed", "They have established a pre-planned trading plan while unaware of MNPI, and execute trades under that plan", "They receive approval from the SEC before each trade", "They have served at the company for more than 5 years"], ans: 1, exp: "<strong>Rule 10b5-1</strong> allows executives to establish a pre-planned trading schedule (specifying amounts, dates, or a formula) while unaware of MNPI. Executing trades under this plan — even after becoming aware of MNPI — is not considered insider trading.", topic: "Rule 10b5-1" },
+  { q: "What criminal penalty can individuals face for insider trading in the U.S.?", opts: ["Up to 5 years imprisonment and $500,000 fine", "Up to 10 years imprisonment and $1 million fine", "Up to 20 years imprisonment and $5 million fine", "Up to life imprisonment"], ans: 2, exp: "Criminal penalties for insider trading include up to <strong>20 years in prison</strong> and fines of up to <strong>$5 million for individuals</strong> (and up to $25 million for corporations). Civil penalties can be up to 3× the ill-gotten gains.", topic: "Sanctions" },
+  { q: "The Galleon Group insider trading case involved which defendant?", opts: ["Martha Stewart", "Joseph Nacchio", "Raj Rajaratnam", "Sam Waksal"], ans: 2, exp: "<strong>Raj Rajaratnam</strong>, founder of the Galleon Group hedge fund, cultivated a broad network of tipsters inside Goldman Sachs, IBM, McKinsey, and Intel. Convicted on 14 counts; sentenced to <strong>11 years in prison and $150M in fines</strong> — the largest insider trading case ever.", topic: "Galleon Case" },
+  { q: "Research by Seyhun (1986) found that insider purchases precede:", opts: ["A period of market underperformance by 2.2%", "A period of market outperformance of 4.3% over 300 days", "No statistically significant market movements", "A period of dividend cuts"], ans: 1, exp: "Seyhun found insider <strong>purchases precede outperformance of 4.3%</strong> over 300 days, while insider <strong>sales precede underperformance of 2.2%</strong>. CEOs and chairmen have greater trading advantages than other insiders.", topic: "Insider Trading Research" },
+  { q: "What percentage of insider trading cases involve tipping?", opts: ["10%", "25%", "50%", "75%"], ans: 2, exp: "<strong>50% of insider trading cases involve tipping</strong>. And in 50% of tipping cases, the <strong>tipper did not even trade</strong> themselves — yet is still liable for the illegal tip.", topic: "Tipping" },
+  { q: "What is the median length of a blackout window at publicly traded companies?", opts: ["10 calendar days", "30 calendar days", "50 calendar days", "90 calendar days"], ans: 2, exp: "The median blackout window is <strong>50 calendar days</strong> — during which insiders are restricted from trading while the company is in possession of material non-public information (e.g., around earnings announcements).", topic: "Blackout Windows" },
+  { q: "Hedging by executives tends to follow periods of relatively high stock prices and precede:", opts: ["Periods of market outperformance", "Periods of negative abnormal stock returns", "Public announcements of dividends", "New equity issuances"], ans: 1, exp: "Research (Jagolinzer et al., 2007) found that executive hedge transactions using prepaid variable forward contracts precede periods of <strong>negative abnormal stock returns</strong> — suggesting executives time hedges to opportunistically lock in gains before stock declines.", topic: "Hedging" },
+  { q: "What governance mechanism is most effective at reducing insider trading profits according to research?", opts: ["Stock ownership guidelines", "Poison pills", "General counsel approval of trades + board effectiveness + audit quality", "Golden parachute agreements"], ans: 2, exp: "Research (Jagolinzer et al., 2011) found that <strong>requiring general counsel approval</strong> of trades, combined with strong board effectiveness and audit quality, was most effective at reducing abnormal profits from insider trading.", topic: "Governance & Trading" },
+  { q: "Which of the following represents legal insider trading?", opts: ["Selling shares based on news of an unannounced merger you learned at a board meeting", "Tipping a friend about an upcoming dividend cut", "Purchasing company shares when you are not in possession of MNPI, as part of a 10b5-1 plan", "Buying shares based on earnings figures not yet publicly released"], ans: 2, exp: "Trading under a <strong>pre-established 10b5-1 plan</strong> when not in possession of MNPI at the time the plan was established is <strong>legal insider trading</strong>. The other options all involve MNPI.", topic: "Legal vs Illegal" },
+  { q: "Target ownership plans in executive compensation primarily:", opts: ["Prevent executives from ever selling company shares", "Require executives to hold a minimum amount of company stock, aligning their interests with shareholders", "Set a maximum amount of equity executives may hold", "Replace stock options as the primary form of compensation"], ans: 1, exp: "<strong>Target ownership plans (guidelines)</strong> require executives to hold a minimum stock position — expressed as a multiple of salary, fixed number of shares, or retention percentage. Research finds positive benefits from adoption. 88% of top 100 U.S. companies have such guidelines.", topic: "Target Ownership" },
+  { q: "Sam Waksal (ImClone) received what sentence for insider trading?", opts: ["2 years in prison", "5 months in a federal facility", "7 years in prison", "House arrest and community service"], ans: 2, exp: "<strong>Sam Waksal</strong>, ImClone's founder and CEO, was arrested for insider trading (tipping his family about the FDA rejection before it was public). He was sentenced to <strong>7 years in prison</strong> — a classic case of insider trading by a corporate insider.", topic: "ImClone Case" },
+],
+
+ch11: [
+  { q: "The 'market for corporate control' refers to:", opts: ["Stock exchanges where shares are traded daily", "External governance mechanism of potential owners seeking to acquire undervalued firms and earn above-average returns", "Government regulation of corporate mergers", "The internal process by which boards manage CEO compensation"], ans: 1, exp: "The <strong>market for corporate control</strong> is an external governance mechanism that becomes active when internal governance fails. Potential acquirers buy undervalued firms, motivated by the belief they can manage assets more efficiently.", topic: "Market for Corporate Control" },
+  { q: "In takeovers, which type generates the highest premium paid to target shareholders?", opts: ["Friendly/negotiated takeover", "Leveraged buyout", "Hostile/unsolicited takeover", "Management buyout"], ans: 2, exp: "Research consistently shows that <strong>hostile takeovers</strong> generate the highest premiums — 30–35% average abnormal returns to target shareholders, compared to ~20% for friendly deals. The competitive bidding in hostile situations drives up the price.", topic: "Takeover Premiums" },
+  { q: "How do acquirer shareholders typically fare following an acquisition?", opts: ["They earn 20–30% excess returns", "They earn zero or slightly negative abnormal returns", "They always benefit from economies of scale", "They earn the same returns as target shareholders"], ans: 1, exp: "Research shows that <strong>acquirer shareholders earn near-zero or slightly negative abnormal returns</strong> following bid announcements. Returns are worse in hostile bids and in equity-financed deals. Acquirers typically underperform peers on a 1–3 year basis.", topic: "Acquirer Returns" },
+  { q: "A poison pill is primarily designed to:", opts: ["Give employees voting rights in a takeover", "Flood the market with new shares if an acquirer exceeds a threshold ownership stake, making the takeover prohibitively expensive", "Allow the CEO to automatically reject any bid", "Require board approval for any shareholder to sell more than 5% of their holdings"], ans: 1, exp: "A <strong>poison pill</strong> (shareholder rights plan) grants existing shareholders the right to buy new shares at a deep discount if an acquirer exceeds a threshold (15–20%). This floods the market with new shares, diluting the acquirer's stake and making control prohibitively expensive.", topic: "Poison Pill" },
+  { q: "Companies with poison pills that accept an acquisition bid receive:", opts: ["Lower premiums than firms without pills", "Premiums 5–10% higher than firms without pills", "No difference in premiums", "Premiums 20–30% higher than firms without pills"], ans: 1, exp: "Research finds that companies with poison pills, when they do accept a bid, receive premiums <strong>5–10% higher</strong> than comparable firms without pills — because the pill increases the acquirer's negotiating cost, which translates to higher deal prices.", topic: "Poison Pill Effects" },
+  { q: "Canada's Revlon duties differ from the U.S. in that:", opts: ["Canada requires the highest bid to be accepted in any acquisition", "In Canada (BCE case), no single group's interests automatically prevail; directors weigh all stakeholders — unlike the U.S. where Revlon requires seeking highest shareholder value", "Canada bans hostile takeovers entirely", "Canadian directors have no duty to consider shareholder value in a sale"], ans: 1, exp: "In the <strong>U.S. (Revlon)</strong>, if a change of control is occurring, the board must seek the highest shareholder value. In <strong>Canada (BCE)</strong>, directors owe duty to the corporation and must weigh all stakeholder interests — no group automatically wins.", topic: "Takeover Governance" },
+  { q: "A 'white knight' is:", opts: ["An activist investor who takes a company hostile", "A friendly company that the target finds to make a competing, more favorable bid", "A passive investor who buys shares to frustrate a hostile bid", "A court-appointed administrator in a bankruptcy"], ans: 1, exp: "A <strong>white knight</strong> is a friendly alternative acquirer that the target company finds in response to an unwanted hostile bid — bidding to acquire the target on more favorable terms to management.", topic: "Takeover Defenses" },
+  { q: "What is a 'white squire'?", opts: ["A passive investor who buys a large block of shares to frustrate a hostile bid without acquiring control", "A board member who supports an unwanted takeover", "A government body that supervises hostile bids", "A proxy advisor who votes against the incumbent board"], ans: 0, exp: "A <strong>white squire</strong> is a <strong>passive investor</strong> who purchases a significant block of shares at the request of the target to make it harder for a hostile acquirer to gain enough shares to win a proxy contest or force a deal.", topic: "Takeover Defenses" },
+  { q: "An LBO (leveraged buyout) involves:", opts: ["A large public company acquiring a smaller startup", "A small group of investors (often including management) buying all publicly held stock using significant amounts of debt to take the firm private", "The government buying a failing corporation to prevent bankruptcy", "Two companies merging to form a new legal entity"], ans: 1, exp: "In an <strong>LBO</strong>, a small investor group uses primarily <strong>high-yield (junk) debt</strong> to finance the acquisition of all publicly traded shares, taking the company private. Management often participates. The firm is later taken public again to allow investors to 'cash out.'", topic: "LBO" },
+  { q: "Empire building as a motive for acquisitions represents which governance problem?", opts: ["Adverse selection", "A principal-agent problem — managers acquire to run a larger firm for personal prestige, not shareholder value", "A fiduciary duty violation in Canada", "A violation of the Business Judgement Rule"], ans: 1, exp: "<strong>Empire building</strong> is a classic <strong>principal-agent problem</strong>: managers acquire companies to manage a larger empire and gain prestige, compensation, and status — even when the acquisition destroys shareholder value.", topic: "Non-Strategic Acquisitions" },
+  { q: "In a staggered board, how many elections would a hostile acquirer need to win to gain majority board control?", opts: ["One election in the current year", "Two elections in consecutive years", "Three elections in consecutive years", "A single special shareholder meeting vote"], ans: 1, exp: "With a staggered (classified) board, directors serve 3-year terms and only 1/3 stand for election each year. A raider must win <strong>two separate elections in consecutive years</strong> to gain board majority — a major time-based deterrent.", topic: "Staggered Board" },
+  { q: "Product diversification by corporations like Tata Group (luxury cars to tea products) primarily reduces:", opts: ["Management compensation", "Regulatory compliance costs", "Exposure to industry-specific risk", "The number of shareholders needed"], ans: 2, exp: "<strong>Product diversification</strong> (as used by conglomerates like Tata Group) reduces <strong>exposure to industry-specific risk</strong> by spreading activities across uncorrelated businesses. However, it often benefits management more than shareholders (managers reduce employment risk; shareholders can diversify more cheaply themselves).", topic: "Diversification" },
+  { q: "When the initial bidder in a hostile takeover fails, they typically lose to:", opts: ["The target's management team buying the company out", "A white knight found by the target", "A government regulator blocking the deal", "The staggered board mechanism"], ans: 1, exp: "In hostile takeovers, the initial bidder typically loses to a <strong>white knight</strong> — a friendly acquirer that the target's management actively recruits. This is one reason hostile takeovers are expensive and risky for the initial bidder.", topic: "Hostile Takeovers" },
+  { q: "Dual-class shares in an M&A context primarily concern shareholders because:", opts: ["They automatically trigger a poison pill if an acquirer buys any shares", "They allow insiders to maintain voting control regardless of economic ownership, making hostile takeovers nearly impossible", "They dilute shareholder equity in all acquisitions", "They give creditors veto rights over any transaction"], ans: 1, exp: "<strong>Dual-class shares</strong> allow founders/insiders to maintain <strong>disproportionate voting control</strong>. Even if an acquirer buys substantial economic ownership, they cannot outvote insiders — making hostile takeovers practically impossible without insiders' consent.", topic: "Dual-Class Shares" },
+],
+
+gvv: [
+  { q: "The Giving Voice to Values (GVV) framework was developed by:", opts: ["Milton Friedman", "Dr. Mary Gentile", "Immanuel Kant", "John Stuart Mill"], ans: 1, exp: "<strong>GVV was developed by Dr. Mary Gentile</strong>, originally from frustration with how ethics was traditionally taught in business schools — focusing too much on identifying right vs. wrong rather than on how to actually act on values.", topic: "GVV Basics" },
+  { q: "The primary question GVV asks is:", opts: ["What is the right thing to do?", "How do you get the right thing done?", "What are the legal consequences of this decision?", "What maximizes shareholder value?"], ans: 1, exp: "GVV shifts the focus from '<strong>what is the right thing to do?</strong>' (traditional ethics) to '<strong>how do you get the right thing done?</strong>' — focusing on action, not just awareness.", topic: "GVV Basics" },
+  { q: "The underlying assumption of GVV is:", opts: ["Most people don't know what's ethically right", "We usually know the right thing to do; the challenge is acting on it despite barriers", "Ethical behavior is incompatible with business success", "Legal compliance is always sufficient to ensure ethical behavior"], ans: 1, exp: "GVV's core assumption is that <strong>we usually know the right thing to do</strong>. The real challenge is overcoming barriers — fear of retaliation, peer pressure, rationalization — to actually act on that knowledge.", topic: "GVV Assumption" },
+  { q: "How does GVV differ from deontological (Kantian) ethics?", opts: ["GVV focuses on rules; deontology focuses on consequences", "GVV focuses on how to act on values in practice; deontology focuses on identifying right from wrong based on rules", "GVV is only for senior executives; deontology applies universally", "There is no meaningful difference between GVV and deontology"], ans: 1, exp: "<strong>Deontology (Kant)</strong> asks 'is this right or wrong based on rules, regardless of consequences?' <strong>GVV</strong> assumes we've answered that question and focuses on: 'now, how do we actually act on our values in the real world?'", topic: "GVV vs Traditional Ethics" },
+  { q: "Organizational goal-setting contributes to unethical behavior when:", opts: ["Goals are too easy and don't challenge employees", "Unachievably high goals are combined with tempting rewards or threats for missing them", "Goals are set by the board rather than management", "Goals focus on long-term shareholder value"], ans: 1, exp: "GVV's organizational insights show that <strong>unachievably high goals + tempting bonuses or threats</strong> (e.g., losing one's job for missing sales targets) create conditions where unethical behavior becomes far more likely.", topic: "Organizational Ethics" },
+  { q: "Which of the following is a tool organizations use to support ethical action in the GVV framework?", opts: ["Poison pills and staggered boards", "Whistleblower hotlines, ethics training, and stakeholder analysis", "Golden parachutes and clawback provisions", "Share buybacks and dividend policies"], ans: 1, exp: "Organizations can support GVV through <strong>whistleblower hotlines</strong>, <strong>ethics training</strong>, <strong>stakeholder analysis</strong>, and <strong>risk assessment</strong>. These are the structural supports that make it easier for individuals to voice ethical concerns.", topic: "GVV Tools" },
+  { q: "Which traditional ethical framework judges actions as right or wrong based on their consequences for overall welfare?", opts: ["Deontology (Kant)", "Utilitarianism (Mill)", "Virtue ethics", "Giving Voice to Values"], ans: 1, exp: "<strong>Utilitarianism</strong>, associated with John Stuart Mill, judges actions by their <strong>consequences</strong> — the right action is the one that produces the greatest good for the greatest number. This contrasts with Kant's deontology, which judges by rules regardless of consequences.", topic: "Ethics Frameworks" },
+  { q: "GVV is described as 'proactive' because:", opts: ["It only applies before a decision is made", "It prepares individuals to respond to ethical dilemmas with confidence and effectiveness before they arise", "It requires regulatory approval before ethical action is taken", "It is only applied by senior executives in governance contexts"], ans: 1, exp: "GVV is <strong>proactive</strong> — it prepares people in advance to recognize ethical dilemmas and have a plan of action ready before they find themselves in a difficult situation, rather than reacting under pressure.", topic: "GVV Characteristics" },
+]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQuestions = [], currentIndex = 0, score = 0, answered = false;
+let currentMode = '', currentChapter = '';
+let retryFn = null, wrongTopics = {};
+
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getAllQuestions() {
+  let all = [];
+  Object.values(BANK).forEach(qs => all.push(...qs));
+  return all;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showCheatSheets() {
+  document.getElementById('mode-select').style.display = 'none';
+  document.getElementById('chapter-pick').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('back-during-quiz').style.display = 'none';
+  document.getElementById('cheatsheet-area').style.display = 'block';
+}
+
+function showCsPage(id, event) {
+  document.querySelectorAll('.cs-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.cs-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (event && event.target) event.target.classList.add('active');
+}
+
+function showChapterPick() {
+  document.getElementById('mode-select').style.display = 'none';
+  document.getElementById('chapter-pick').style.display = 'block';
+}
+
+function backToMode() {
+  document.getElementById('mode-select').style.display = 'grid';
+  document.getElementById('chapter-pick').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('back-during-quiz').style.display = 'none';
+  document.getElementById('back-to-mode').style.display = 'none';
+  document.getElementById('cheatsheet-area').style.display = 'none';
+}
+
+// ============================================================
+// START QUIZZES
+// ============================================================
+function startFullQuiz() {
+  currentMode = 'full';
+  let all = shuffle(getAllQuestions());
+  currentQuestions = all.slice(0, 41);
+  retryFn = startFullQuiz;
+  launchQuiz('Practice Final — 41 Questions', 41);
+}
+
+function startChapterQuiz(chapter) {
+  currentMode = 'chapter';
+  currentChapter = chapter;
+  const names = {
+    ch1: 'Ch 1 — Intro to CG', ch2: 'Ch 2 — International CG',
+    ch2b: 'Ch 2B — Debt & ESG', ch35: 'Ch 3–5 — Board of Directors',
+    ch7: 'Ch 7 — CEO Succession', ch8: 'Ch 8 — Exec Compensation',
+    ch9: 'Ch 9 — Insider Trading', ch11: 'Ch 11 — Market for Corp Control',
+    gvv: 'GVV — Giving Voice to Values'
+  };
+  let pool = shuffle([...BANK[chapter]]);
+  currentQuestions = pool.slice(0, 10);
+  retryFn = () => startChapterQuiz(chapter);
+  launchQuiz(names[chapter], 10);
+}
+
+function launchQuiz(title, total) {
+  currentIndex = 0; score = 0; answered = false; wrongTopics = {};
+  document.getElementById('mode-select').style.display = 'none';
+  document.getElementById('chapter-pick').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('back-during-quiz').style.display = 'inline-block';
+  document.getElementById('quiz-title').textContent = title;
+  renderQuestion();
+}
+
+// ============================================================
+// RENDER QUESTION
+// ============================================================
+function renderQuestion() {
+  answered = false;
+  const total = currentQuestions.length;
+  const q = currentQuestions[currentIndex];
+  document.getElementById('quiz-counter').textContent = `Question ${currentIndex + 1} of ${total}`;
+  document.getElementById('progress-bar').style.width = `${(currentIndex / total) * 100}%`;
+  document.getElementById('btn-next').style.display = 'none';
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionData = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+  let shuffledOptions = shuffle(optionData);
+  const html = `
+    <div class="question-card">
+      <div class="question-text">${currentIndex + 1}. ${q.q}</div>
+      <div class="options" id="options-list">
+        ${shuffledOptions.map((opt, i) => `
+          <button class="option" onclick="selectOption(this, ${opt.isCorrect}, '${(q.topic||'').replace(/'/g,"\\'")}')">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${opt.text}</span>
+          </button>`).join('')}
+      </div>
+      <div class="explanation" id="explanation">${q.exp}</div>
+    </div>`;
+  document.getElementById('question-container').innerHTML = html;
+}
+
+// ============================================================
+// SELECT OPTION
+// ============================================================
+function selectOption(btn, isCorrect, topic) {
+  if (answered) return;
+  answered = true;
+  const allBtns = document.querySelectorAll('.option');
+  allBtns.forEach(b => b.disabled = true);
+  if (topic) {
+    if (!wrongTopics[topic]) wrongTopics[topic] = { wrong: 0, total: 0 };
+    wrongTopics[topic].total++;
+    if (!isCorrect) wrongTopics[topic].wrong++;
+  }
+  if (isCorrect) {
+    btn.classList.add('correct'); score++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => {
+      if (b !== btn) {
+        const oc = b.getAttribute('onclick');
+        if (oc && oc.includes('true')) b.classList.add('correct');
+      }
+    });
+  }
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+// ============================================================
+// NEXT / RESULTS
+// ============================================================
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) showResults();
+  else renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('back-during-quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  const wrong = total - score;
+  document.getElementById('score-num').textContent = `${score}/${total}`;
+  document.getElementById('r-total').textContent = total;
+  document.getElementById('r-correct').textContent = score;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-pct').textContent = `${pct}%`;
+  const circle = document.getElementById('score-circle');
+  circle.className = 'score-circle';
+  const confettiEl = document.getElementById('confetti-area');
+  let title, sub;
+  if (pct === 100) {
+    circle.classList.add('excellent'); confettiEl.style.display = 'block';
+    title = "PERFECT. You don't even need to show up.";
+    sub = "Every question. Go touch some grass, you've earned it.";
+  } else if (pct >= 80) {
+    circle.classList.add('excellent'); confettiEl.style.display = 'none';
+    title = "Solid. This is a passing score.";
+    sub = "Review the topics flagged below and you're ready.";
+  } else if (pct >= 60) {
+    circle.classList.add('good'); confettiEl.style.display = 'none';
+    title = "Getting there.";
+    sub = "Real gaps below. Hit those cheat sheets before the final.";
+  } else {
+    circle.classList.add('poor'); confettiEl.style.display = 'none';
+    title = "Needs work.";
+    sub = "Go back to the notes. Don't skip the cheat sheets.";
+  }
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+  buildReviseSection();
+  document.getElementById('btn-retry').onclick = () => {
+    document.getElementById('results').style.display = 'none';
+    if (retryFn) retryFn();
+  };
+}
+
+function buildReviseSection() {
+  const container = document.getElementById('revise-section');
+  const topicsWithErrors = Object.entries(wrongTopics).filter(([t, d]) => d.wrong > 0);
+  if (topicsWithErrors.length === 0) { container.innerHTML = ''; return; }
+  const strong = [], moderate = [], light = [];
+  topicsWithErrors.forEach(([topic, data]) => {
+    const ratio = data.wrong / data.total;
+    if (ratio > 0.5) strong.push(topic);
+    else if (ratio >= 0.25) moderate.push(topic);
+    else light.push(topic);
+  });
+  let rows = '';
+  strong.forEach(t => { rows += `<div class="revise-row"><span class="revise-tag strong">Strongly revise</span><span class="revise-topic">${t}</span></div>`; });
+  moderate.forEach(t => { rows += `<div class="revise-row"><span class="revise-tag moderate">Moderately revise</span><span class="revise-topic">${t}</span></div>`; });
+  light.forEach(t => { rows += `<div class="revise-row"><span class="revise-tag light">Lightly revise</span><span class="revise-topic">${t}</span></div>`; });
+  container.innerHTML = `<div class="revise-panel"><h4>Topics to Revisit</h4>${rows}</div>`;
+}
+</script>
+</body>
+</html>
